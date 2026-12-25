@@ -4,8 +4,8 @@
    - Never cache error/non-ok responses
    - Offline fallback to cached index.html for navigation requests
 */
-const CACHE = 'calclabz-v26';
-const CACHE_VER = '26'; // Bump this on every deploy
+const CACHE = 'calclabz-v27';
+const CACHE_VER = '27'; // Bump this on every deploy
 const ASSETS = [
     './',
     'index.html',
@@ -15,11 +15,6 @@ const ASSETS = [
     // Core stubs
     'assets/js/css-swap.js?v=' + CACHE_VER,
     'assets/js/calculators-core.js?v=' + CACHE_VER,
-    'assets/js/blog-posts.js?v=' + CACHE_VER,
-    'assets/js/blog-content-finance.js?v=' + CACHE_VER,
-    'assets/js/blog-content-health.js?v=' + CACHE_VER,
-    'assets/js/blog-content-education.js?v=' + CACHE_VER,
-    'assets/js/blog-content-lifestyle.js?v=' + CACHE_VER,
     'assets/js/faq-data.js?v=' + CACHE_VER,
     'assets/js/formulas.js?v=' + CACHE_VER,
     'assets/js/consent.js?v=' + CACHE_VER,
