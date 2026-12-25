@@ -1,0 +1,5 @@
+tests/
+scripts/
+benchmark.js
+playwright.config.js
+.github/

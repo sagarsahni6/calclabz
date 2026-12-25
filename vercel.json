@@ -6,6 +6,231 @@
       "source": "/construction-calculator",
       "destination": "/construction-cost-calculator",
       "statusCode": 301
+    },
+    {
+      "source": "/compoundinterest-calculator",
+      "destination": "/compound-interest-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/simpleinterest-calculator",
+      "destination": "/simple-interest-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/incometax-calculator",
+      "destination": "/income-tax-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/carloan-calculator",
+      "destination": "/car-loan-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/creditcard-calculator",
+      "destination": "/credit-card-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/stockreturn-calculator",
+      "destination": "/stock-return-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/taxregime-calculator",
+      "destination": "/tax-regime-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/capitalgains-calculator",
+      "destination": "/capital-gains-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/stepupsip-calculator",
+      "destination": "/step-up-sip-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/savingsgoal-calculator",
+      "destination": "/savings-goal-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/dividendyield-calculator",
+      "destination": "/dividend-yield-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/goldinvestment-calculator",
+      "destination": "/gold-investment-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/loaneligibility-calculator",
+      "destination": "/loan-eligibility-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/balancetransfer-calculator",
+      "destination": "/balance-transfer-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/advancetax-calculator",
+      "destination": "/advance-tax-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/inhandsalary-calculator",
+      "destination": "/in-hand-salary-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/ctcbreakup-calculator",
+      "destination": "/ctc-breakup-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/taxsaving-calculator",
+      "destination": "/tax-saving-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/retirementcorpus-calculator",
+      "destination": "/retirement-corpus-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/bloodpressure-calculator",
+      "destination": "/blood-pressure-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/bodyfat-calculator",
+      "destination": "/body-fat-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/proteinintake-calculator",
+      "destination": "/protein-intake-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/smokingcost-calculator",
+      "destination": "/smoking-cost-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/childheight-calculator",
+      "destination": "/child-height-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/diabetesrisk-calculator",
+      "destination": "/diabetes-risk-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/caloriedeficit-calculator",
+      "destination": "/calorie-deficit-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/loanaffordability-calculator",
+      "destination": "/loan-affordability-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/caloriesfood-calculator",
+      "destination": "/calories-food-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/stampdutycalc-calculator",
+      "destination": "/stamp-duty-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/constructioncost-calculator",
+      "destination": "/construction-cost-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/solarpanel-calculator",
+      "destination": "/solar-panel-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/homerenovation-calculator",
+      "destination": "/home-renovation-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/proftax-calculator",
+      "destination": "/professionaltax-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/foturnover-calculator",
+      "destination": "/fo-turnover-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/presumptivetax-calculator",
+      "destination": "/presumptive-tax-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/homeloantaxbenefit-calculator",
+      "destination": "/homeloan-taxbenefit-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/indexedcost-calculator",
+      "destination": "/indexed-cost-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/goldcomparison-calculator",
+      "destination": "/gold-comparison-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/rentyield-calculator",
+      "destination": "/rent-yield-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/intermittentfasting-calculator",
+      "destination": "/intermittent-fasting-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/waistheightratio-calculator",
+      "destination": "/waist-height-ratio-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/cgpatopercentage-calculator",
+      "destination": "/cgpa-to-percentage-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/retirementdate-calculator",
+      "destination": "/retirement-date-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/ageunits-calculator",
+      "destination": "/age-units-calculator",
+      "statusCode": 301
+    },
+    {
+      "source": "/datausage-calculator",
+      "destination": "/data-usage-calculator",
+      "statusCode": 301
     }
   ],
   "rewrites": [
@@ -20,186 +245,6 @@
     {
       "source": "/hero-connect-pdi",
       "destination": "/store/hero-connect-pdi-automator.html"
-    },
-    {
-      "source": "/compoundinterest-calculator",
-      "destination": "/compound-interest-calculator"
-    },
-    {
-      "source": "/simpleinterest-calculator",
-      "destination": "/simple-interest-calculator"
-    },
-    {
-      "source": "/incometax-calculator",
-      "destination": "/income-tax-calculator"
-    },
-    {
-      "source": "/carloan-calculator",
-      "destination": "/car-loan-calculator"
-    },
-    {
-      "source": "/creditcard-calculator",
-      "destination": "/credit-card-calculator"
-    },
-    {
-      "source": "/stockreturn-calculator",
-      "destination": "/stock-return-calculator"
-    },
-    {
-      "source": "/taxregime-calculator",
-      "destination": "/tax-regime-calculator"
-    },
-    {
-      "source": "/capitalgains-calculator",
-      "destination": "/capital-gains-calculator"
-    },
-    {
-      "source": "/stepupsip-calculator",
-      "destination": "/step-up-sip-calculator"
-    },
-    {
-      "source": "/savingsgoal-calculator",
-      "destination": "/savings-goal-calculator"
-    },
-    {
-      "source": "/dividendyield-calculator",
-      "destination": "/dividend-yield-calculator"
-    },
-    {
-      "source": "/goldinvestment-calculator",
-      "destination": "/gold-investment-calculator"
-    },
-    {
-      "source": "/loaneligibility-calculator",
-      "destination": "/loan-eligibility-calculator"
-    },
-    {
-      "source": "/balancetransfer-calculator",
-      "destination": "/balance-transfer-calculator"
-    },
-    {
-      "source": "/advancetax-calculator",
-      "destination": "/advance-tax-calculator"
-    },
-    {
-      "source": "/inhandsalary-calculator",
-      "destination": "/in-hand-salary-calculator"
-    },
-    {
-      "source": "/ctcbreakup-calculator",
-      "destination": "/ctc-breakup-calculator"
-    },
-    {
-      "source": "/taxsaving-calculator",
-      "destination": "/tax-saving-calculator"
-    },
-    {
-      "source": "/retirementcorpus-calculator",
-      "destination": "/retirement-corpus-calculator"
-    },
-    {
-      "source": "/bloodpressure-calculator",
-      "destination": "/blood-pressure-calculator"
-    },
-    {
-      "source": "/bodyfat-calculator",
-      "destination": "/body-fat-calculator"
-    },
-    {
-      "source": "/proteinintake-calculator",
-      "destination": "/protein-intake-calculator"
-    },
-    {
-      "source": "/smokingcost-calculator",
-      "destination": "/smoking-cost-calculator"
-    },
-    {
-      "source": "/childheight-calculator",
-      "destination": "/child-height-calculator"
-    },
-    {
-      "source": "/diabetesrisk-calculator",
-      "destination": "/diabetes-risk-calculator"
-    },
-    {
-      "source": "/caloriedeficit-calculator",
-      "destination": "/calorie-deficit-calculator"
-    },
-    {
-      "source": "/loanaffordability-calculator",
-      "destination": "/loan-affordability-calculator"
-    },
-    {
-      "source": "/caloriesfood-calculator",
-      "destination": "/calories-food-calculator"
-    },
-    {
-      "source": "/stampdutycalc-calculator",
-      "destination": "/stamp-duty-calculator"
-    },
-    {
-      "source": "/constructioncost-calculator",
-      "destination": "/construction-cost-calculator"
-    },
-    {
-      "source": "/solarpanel-calculator",
-      "destination": "/solar-panel-calculator"
-    },
-    {
-      "source": "/homerenovation-calculator",
-      "destination": "/home-renovation-calculator"
-    },
-    {
-      "source": "/proftax-calculator",
-      "destination": "/professionaltax-calculator"
-    },
-    {
-      "source": "/foturnover-calculator",
-      "destination": "/fo-turnover-calculator"
-    },
-    {
-      "source": "/presumptivetax-calculator",
-      "destination": "/presumptive-tax-calculator"
-    },
-    {
-      "source": "/homeloantaxbenefit-calculator",
-      "destination": "/homeloan-taxbenefit-calculator"
-    },
-    {
-      "source": "/indexedcost-calculator",
-      "destination": "/indexed-cost-calculator"
-    },
-    {
-      "source": "/goldcomparison-calculator",
-      "destination": "/gold-comparison-calculator"
-    },
-    {
-      "source": "/rentyield-calculator",
-      "destination": "/rent-yield-calculator"
-    },
-    {
-      "source": "/intermittentfasting-calculator",
-      "destination": "/intermittent-fasting-calculator"
-    },
-    {
-      "source": "/waistheightratio-calculator",
-      "destination": "/waist-height-ratio-calculator"
-    },
-    {
-      "source": "/cgpatopercentage-calculator",
-      "destination": "/cgpa-to-percentage-calculator"
-    },
-    {
-      "source": "/retirementdate-calculator",
-      "destination": "/retirement-date-calculator"
-    },
-    {
-      "source": "/ageunits-calculator",
-      "destination": "/age-units-calculator"
-    },
-    {
-      "source": "/datausage-calculator",
-      "destination": "/data-usage-calculator"
     }
   ],
   "headers": [
@@ -208,7 +253,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
         }
       ]
     },
@@ -217,7 +262,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
         }
       ]
     },
@@ -255,10 +300,6 @@
           "value": "SAMEORIGIN"
         },
         {
-          "key": "X-XSS-Protection",
-          "value": "1; mode=block"
-        },
-        {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
         },
@@ -272,7 +313,25 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://adservice.google.com https://www.googleadservices.com https://partner.googleadservices.com https://tpc.googlesyndication.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://pagead2.googlesyndication.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https: https://www.google-analytics.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://www.gstatic.com; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://adservice.google.com https://googleads.g.doubleclick.net; frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self' mailto:;"
+          "value": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://adservice.google.com https://www.googleadservices.com https://partner.googleadservices.com https://tpc.googlesyndication.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://pagead2.googlesyndication.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https: https://www.google-analytics.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://www.gstatic.com; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://adservice.google.com https://googleads.g.doubleclick.net; frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'self'; object-src 'none';"
+        }
+      ]
+    },
+    {
+      "source": "/scripts/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/tests/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }

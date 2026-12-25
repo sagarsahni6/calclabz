@@ -8,14 +8,16 @@
 
   if(DB['bmi'] && DB['bmi'].calc===null) DB['bmi'].calc=function(v){
             const h=v.height/100, bmi=v.weight/(h*h);
-            const cat=bmi<18.5?"Underweight":bmi<25?"Normal ✓":bmi<30?"Overweight":"Obese";
+            const cat=bmi<18.5?"Underweight":bmi<23?"Normal ✓ (Asian)":bmi<27.5?"Overweight (Asian)":"Obese (Asian)";
+            const who=bmi<18.5?"Underweight":bmi<25?"Normal":bmi<30?"Overweight":"Obese";
             const ideal=22*h*h;
             return {
                 main:{label:"Your BMI",value:bmi.toFixed(1)},
                 secondary:[
-                    {label:"Category",value:cat},
+                    {label:"Category (Asian cutoffs 23/27.5)",value:cat},
+                    {label:"Category (WHO 25/30)",value:who},
                     {label:"Ideal Weight",value:ideal.toFixed(1)+" kg"},
-                    {label:"Healthy Range",value:"18.5 – 24.9"},
+                    {label:"Healthy Range (Asian)",value:"18.5 – 22.9"},
                     {label:"Weight to Ideal",value:(v.weight-ideal>0?"+":"")+( v.weight-ideal).toFixed(1)+" kg"}
                 ]
             };
@@ -35,10 +37,10 @@
         };
 
   if(DB['tdee'] && DB['tdee'].calc===null) DB['tdee'].calc=function(v){
-            let bmr=v.gender==="Male"?88.362+13.397*v.weight+4.799*v.height-5.677*v.age:447.593+9.247*v.weight+3.098*v.height-4.330*v.age;
+            let bmr=v.gender==="Male"?10*v.weight+6.25*v.height-5*v.age+5:10*v.weight+6.25*v.height-5*v.age-161; // Mifflin-St Jeor, same as BMR calculator
             const mult=[1.2,1.375,1.55,1.725,1.9];
             const idx=["Sedentary","Light","Moderate","Active","Very Active"].indexOf(v.activity);
-            const tdee=Math.round(bmr*mult[idx]);
+            const tdee=Math.round(bmr*(mult[idx]||1.2));
             return {
                 main:{label:"TDEE",value:tdee+" kcal/day"},
                 secondary:[
@@ -91,8 +93,8 @@
             return {
                 main:{label:"Your Age",value:`${y}y ${m}m ${d}d`},
                 secondary:[
-                    {label:"Total Days",value:days.toLocaleString()},
-                    {label:"Total Weeks",value:Math.floor(days/7).toLocaleString()},
+                    {label:"Total Days",value:days.toLocaleString('en-IN')},
+                    {label:"Total Weeks",value:Math.floor(days/7).toLocaleString('en-IN')},
                     {label:"Total Months",value:(y*12+m)},
                     {label:"Birthday in",value:daysToB + " days"}
                 ]
@@ -313,7 +315,8 @@
             return {
                 main:{label:"Estimated Body Fat",value:bf.toFixed(1)+"%"},
                 secondary:[
-                    {label:"Category",value:cat},
+                    {label:"Category (Asian cutoffs 23/27.5)",value:cat},
+                    {label:"Category (WHO 25/30)",value:who},
                     {label:"Healthy Range (Male)",value:"10–20%"},
                     {label:"Healthy Range (Female)",value:"18–28%"},
                     {label:"Fat Mass (est. at 70kg)",value:(70*bf/100).toFixed(1)+" kg"},
@@ -346,13 +349,13 @@
             const totalSpent = yearlyCost * v.yearsSmoked;
             const investedAt12 = totalSpent * Math.pow(1.12, v.yearsSmoked);
             return {
-                main:{label:"Annual Smoking Cost",value:"₹"+Math.round(yearlyCost).toLocaleString()},
+                main:{label:"Annual Smoking Cost",value:"₹"+Math.round(yearlyCost).toLocaleString('en-IN')},
                 secondary:[
                     {label:"Daily Cost",value:"₹"+Math.round(dailyCost).toFixed(0)},
-                    {label:"Monthly Cost",value:"₹"+Math.round(monthlyCost).toLocaleString()},
-                    {label:"Total Spent in "+v.yearsSmoked+" years",value:"₹"+Math.round(totalSpent).toLocaleString()},
-                    {label:"If invested @12% instead",value:"₹"+Math.round(investedAt12).toLocaleString()},
-                    {label:"Cigarettes in "+v.yearsSmoked+" years",value:Math.round(v.cigsPerDay*365*v.yearsSmoked).toLocaleString()}
+                    {label:"Monthly Cost",value:"₹"+Math.round(monthlyCost).toLocaleString('en-IN')},
+                    {label:"Total Spent in "+v.yearsSmoked+" years",value:"₹"+Math.round(totalSpent).toLocaleString('en-IN')},
+                    {label:"If invested @12% instead",value:"₹"+Math.round(investedAt12).toLocaleString('en-IN')},
+                    {label:"Cigarettes in "+v.yearsSmoked+" years",value:Math.round(v.cigsPerDay*365*v.yearsSmoked).toLocaleString('en-IN')}
                 ]
             };
         };

@@ -1,11 +1,14 @@
 {
   "private": true,
   "scripts": {
-    "test": "node tests/formatINR.test.js && npx playwright test",
+    "test": "npm run test:unit && npx playwright test",
     "test:headed": "node tests/formatINR.test.js && npx playwright test --headed",
-    "verify": "node scripts/verify-calculators.js && node scripts/verify-seo.js"
+    "verify": "node scripts/verify-calculators.js && node scripts/verify-seo.js",
+    "test:unit": "node tests/formatINR.test.js && node tests/formulas.test.js",
+    "start": "npx serve -l 3000"
   },
   "devDependencies": {
-    "@playwright/test": "^1.59.1"
+    "@playwright/test": "^1.59.1",
+    "serve": "^14.2.4"
   }
 }

@@ -11,11 +11,11 @@
             const emi=r===0?P/n:P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
             const total=emi*n, interest=total-P;
             return {
-                main:{label:"Monthly EMI",value:"₹"+Math.round(emi).toLocaleString()},
+                main:{label:"Monthly EMI",value:"₹"+Math.round(emi).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Total Interest",value:"₹"+Math.round(interest).toLocaleString()},
-                    {label:"Total Payment",value:"₹"+Math.round(total).toLocaleString()},
-                    {label:"Interest %",value:((interest/P)*100).toFixed(1)+"%"}
+                    {label:"Total Interest",value:"₹"+Math.round(interest).toLocaleString('en-IN')},
+                    {label:"Total Payment",value:"₹"+Math.round(total).toLocaleString('en-IN')},
+                    {label:"Interest %",value:(P?((interest/P)*100):0).toFixed(1)+"%"}
                 ],
                 chart:{a:Math.round(P),b:Math.round(interest),lA:"Principal",lB:"Interest",
                     timeline:(function(){
@@ -46,21 +46,21 @@
 
   if(DB['sip'] && DB['sip'].calc===null) DB['sip'].calc=function(v){
             const P=v.monthly,r=v.return/12/100,n=v.years*12;
-            const FV=P*((Math.pow(1+r,n)-1)/r)*(1+r);
+            const FV=r===0?P*n:P*((Math.pow(1+r,n)-1)/r)*(1+r);
             const invested=P*n, returns=FV-invested;
             return {
-                main:{label:"Future Value",value:"₹"+Math.round(FV).toLocaleString()},
+                main:{label:"Future Value",value:"₹"+Math.round(FV).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Total Invested",value:"₹"+invested.toLocaleString()},
-                    {label:"Expected Returns",value:"₹"+Math.round(returns).toLocaleString(),pos:true},
-                    {label:"Return %",value:((returns/invested)*100).toFixed(1)+"%",pos:true}
+                    {label:"Total Invested",value:"₹"+invested.toLocaleString('en-IN')},
+                    {label:"Expected Returns",value:"₹"+Math.round(returns).toLocaleString('en-IN'),pos:true},
+                    {label:"Return %",value:(invested?(returns/invested)*100:0).toFixed(1)+"%",pos:true}
                 ],
                 chart:{a:Math.round(invested),b:Math.round(returns),lA:"Invested",lB:"Returns",
                     timeline:(function(){
                         var labels=[],invArr=[],corpusArr=[];
                         for(var yr=1;yr<=v.years;yr++){
                             var months=yr*12;
-                            var fv=P*((Math.pow(1+r,months)-1)/r)*(1+r);
+                            var fv=r===0?P*months:P*((Math.pow(1+r,months)-1)/r)*(1+r);
                             labels.push('Yr '+yr);
                             invArr.push(Math.round(P*months));
                             corpusArr.push(Math.round(fv));
@@ -81,11 +81,11 @@
                 secondary:[
                     {label:"Net Amount (Pre-GST)",value:"₹"+v.net.toFixed(2)},
                     {label:"Total GST",value:"₹"+gst.toFixed(2)},
-                    {label:"CGST ("+rate/2+"%)",value:"₹"+(gst/2).toFixed(2)},
-                    {label:"SGST ("+rate/2+"%)",value:"₹"+(gst/2).toFixed(2)},
-                    {label:"IGST ("+rate+"%)",value:"₹"+gst.toFixed(2)}
+                    ...(v.supply==="Inter-state (IGST)"
+                      ? [{label:"IGST ("+rate+"%) — inter-state",value:"₹"+gst.toFixed(2)}]
+                      : [{label:"CGST ("+rate/2+"%) — intra-state",value:"₹"+(gst/2).toFixed(2)},{label:"SGST ("+rate/2+"%) — intra-state",value:"₹"+(gst/2).toFixed(2)}])
                 ],
-                chart:{labels:['Net Amount','CGST','SGST'],data:[v.net,gst/2,gst/2]}
+                chart:{labels:['Net Amount','GST'],data:[v.net,gst]}
             };
         };
 
@@ -98,9 +98,9 @@
                 secondary:[
                     {label:"GST-Inclusive Price (given)",value:"₹"+v.gross.toFixed(2)},
                     {label:"GST Amount Included",value:"₹"+gst.toFixed(2)},
-                    {label:"CGST ("+rate/2+"%)",value:"₹"+(gst/2).toFixed(2)},
-                    {label:"SGST ("+rate/2+"%)",value:"₹"+(gst/2).toFixed(2)},
-                    {label:"IGST ("+rate+"%)",value:"₹"+gst.toFixed(2)}
+                    ...(v.supply==="Inter-state (IGST)"
+                      ? [{label:"IGST ("+rate+"%) — inter-state",value:"₹"+gst.toFixed(2)}]
+                      : [{label:"CGST ("+rate/2+"%) — intra-state",value:"₹"+(gst/2).toFixed(2)},{label:"SGST ("+rate/2+"%) — intra-state",value:"₹"+(gst/2).toFixed(2)}])
                 ]
             };
         };
@@ -113,8 +113,8 @@
                 main:{label:"Compound Interest",value:"₹"+ci.toFixed(2)},
                 secondary:[
                     {label:"Total Amount",value:"₹"+amount.toFixed(2)},
-                    {label:"Doubling Time",value:(Math.log(2)/Math.log(1+r/n)/n).toFixed(2)+" years"},
-                    {label:"Growth",value:((amount/P-1)*100).toFixed(2)+"%",pos:true}
+                    {label:"Doubling Time",value:r>0?(Math.log(2)/Math.log(1+r/n)/n).toFixed(2)+" years":"Never at 0%"},
+                    {label:"Growth",value:(P?((amount/P-1)*100):0).toFixed(2)+"%",pos:true}
                 ]
             };
         };
@@ -126,44 +126,43 @@
                 secondary:[
                     {label:"Total Amount",value:"₹"+total.toFixed(2)},
                     {label:"Effective Rate",value:v.rate+"%"},
-                    {label:"Monthly Interest",value:"₹"+(si/(v.time*12)).toFixed(2)}
+                    {label:"Monthly Interest",value:"₹"+(v.time?(si/(v.time*12)):0).toFixed(2)}
                 ]
             };
         };
 
   if(DB['incometax'] && DB['incometax'].calc===null) DB['incometax'].calc=function(v){
-            const income=v.income;
-            let tax=0;
+            // FY 2025-26 (AY 2026-27), resident individual, salary income assumed.
+            // New regime: Rs75,000 standard deduction, s.87A rebate up to Rs60,000 to Rs12L taxable + marginal relief above.
+            // Old regime: Rs50,000 standard deduction, s.87A rebate up to Rs12,500 to Rs5L taxable (no marginal relief).
+            // Excludes surcharge, special-rate income, HRA/80C etc. Estimate only.
+            const income=Math.max(0,v.income||0);
+            let tax=0, taxable=0, note="";
+            const slabTax=(amt,slabs)=>{let t=0,rem=amt;for(const [lim,rate] of slabs){if(rem<=0)break;const c=Math.min(rem,lim);t+=c*rate;rem-=c;}return t;};
             if(v.regime==="New Regime"){
-                const slabs=[[400000,0],[400000,0.05],[400000,0.10],[400000,0.15],[400000,0.20],[400000,0.25],[Infinity,0.30]];
-                let taxable=Math.max(0,income-75000); // standard deduction ₹75K
-                let rem=taxable;
-                for(const [lim,rate] of slabs){
-                    if(rem<=0) break;
-                    const chunk=Math.min(rem,lim);
-                    tax+=chunk*rate; rem-=chunk;
-                }
-                if(taxable<=1200000) tax=0; // Section 87A rebate (Budget 2026)
+                taxable=Math.max(0,income-75000);
+                tax=slabTax(taxable,[[400000,0],[400000,0.05],[400000,0.10],[400000,0.15],[400000,0.20],[400000,0.25],[Infinity,0.30]]);
+                if(taxable<=1200000){ tax=Math.max(0,tax-Math.min(tax,60000)); note="87A rebate applied (taxable ≤ ₹12L)"; }
+                else { const capped=Math.min(tax,taxable-1200000); if(capped<tax) note="Marginal relief applied above ₹12L"; tax=capped; }
             } else {
-                const exempt=v.age==="Below 60"?250000:v.age==="60-80 years"?300000:500000;
-                const taxable=Math.max(0,income-50000-exempt);
-                let rem=taxable;
-                const slabs=[[250000,0.05],[500000,0.20],[Infinity,0.30]];
-                for(const [lim,rate] of slabs){
-                    if(rem<=0) break;
-                    const chunk=Math.min(rem,lim);
-                    tax+=chunk*rate; rem-=chunk;
-                }
+                taxable=Math.max(0,income-50000);
+                const slabs=v.age==="Above 80"?[[500000,0],[500000,0.20],[Infinity,0.30]]
+                  :v.age==="60-80 years"?[[300000,0],[200000,0.05],[500000,0.20],[Infinity,0.30]]
+                  :[[250000,0],[250000,0.05],[500000,0.20],[Infinity,0.30]];
+                tax=slabTax(taxable,slabs);
+                if(taxable<=500000){ tax=Math.max(0,tax-Math.min(tax,12500)); note="87A rebate applied (taxable ≤ ₹5L)"; }
             }
             const cess=Math.round(tax*0.04);
             const total=Math.round(tax)+cess;
             return {
-                main:{label:"Total Tax Payable",value:"₹"+total.toLocaleString()},
+                main:{label:"Total Tax Payable",value:"₹"+total.toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Base Tax",value:"₹"+Math.round(tax).toLocaleString()},
-                    {label:"Health & Education Cess",value:"₹"+cess.toLocaleString()},
-                    {label:"Effective Rate",value:(total/income*100).toFixed(2)+"%"},
-                    {label:"Monthly Tax",value:"₹"+Math.round(total/12).toLocaleString()}
+                    {label:"Taxable Income",value:"₹"+Math.round(taxable).toLocaleString('en-IN')},
+                    {label:"Base Tax (after rebate/relief)",value:"₹"+Math.round(tax).toLocaleString('en-IN')},
+                    {label:"Health & Education Cess (4%)",value:"₹"+cess.toLocaleString('en-IN')},
+                    {label:"Effective Rate",value:(income?(total/income*100):0).toFixed(2)+"%"},
+                    {label:"Monthly Tax",value:"₹"+Math.round(total/12).toLocaleString('en-IN')},
+                    {label:"Assumption",value:(v.regime==="New Regime"?"FY 2025-26 new regime, salary, ₹75K std deduction":"FY 2025-26 old regime, salary, ₹50K std deduction, no HRA/80C")+(note?"; "+note:"")}
                 ]
             };
         };
@@ -188,16 +187,16 @@
             const r = v.rate / 100;
             const n = v.years;
             // Future value of annuity-due (PPF is beginning-of-year: invest on 1st April)
-            const total = annualContrib * ((Math.pow(1+r, n) - 1) / r) * (1+r);
+            const total = r===0 ? annualContrib*n : annualContrib * ((Math.pow(1+r, n) - 1) / r) * (1+r);
             const invested = annualContrib * n;
             const interest = total - invested;
             return {
-                main:{label:"Maturity Amount",value:"₹"+Math.round(total).toLocaleString()},
+                main:{label:"Maturity Amount",value:"₹"+Math.round(total).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Total Invested",value:"₹"+Math.round(invested).toLocaleString()},
-                    {label:"Interest Earned",value:"₹"+Math.round(interest).toLocaleString(),pos:true},
+                    {label:"Total Invested",value:"₹"+Math.round(invested).toLocaleString('en-IN')},
+                    {label:"Interest Earned",value:"₹"+Math.round(interest).toLocaleString('en-IN'),pos:true},
                     {label:"Effective Yield",value:(interest/invested*100).toFixed(2)+"%"},
-                    {label:"Annual Contribution",value:"₹"+annualContrib.toLocaleString()}
+                    {label:"Annual Contribution",value:"₹"+annualContrib.toLocaleString('en-IN')}
                 ]
             };
         };
@@ -206,11 +205,11 @@
             const P=v.principal,r=v.rate/100/4,n=v.years*4;
             const amount=P*Math.pow(1+r,n), interest=amount-P;
             return {
-                main:{label:"Maturity Amount",value:"₹"+Math.round(amount).toLocaleString()},
+                main:{label:"Maturity Amount",value:"₹"+Math.round(amount).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Total Interest",value:"₹"+Math.round(interest).toLocaleString()},
-                    {label:"Principal",value:"₹"+P.toLocaleString()},
-                    {label:"Monthly Income",value:"₹"+Math.round(interest/(v.years*12)).toLocaleString()}
+                    {label:"Total Interest",value:"₹"+Math.round(interest).toLocaleString('en-IN')},
+                    {label:"Principal",value:"₹"+P.toLocaleString('en-IN')},
+                    {label:"Monthly Income",value:"₹"+Math.round(interest/(v.years*12)).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -220,10 +219,10 @@
             const pmt=r===0?P/n:P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
             const total=pmt*n, interest=total-P;
             return {
-                main:{label:"Monthly Payment",value:"₹"+Math.round(pmt).toLocaleString()},
+                main:{label:"Monthly Payment",value:"₹"+Math.round(pmt).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Total Interest",value:"₹"+Math.round(interest).toLocaleString()},
-                    {label:"Total Payment",value:"₹"+Math.round(total).toLocaleString()},
+                    {label:"Total Interest",value:"₹"+Math.round(interest).toLocaleString('en-IN')},
+                    {label:"Total Payment",value:"₹"+Math.round(total).toLocaleString('en-IN')},
                     {label:"Interest Ratio",value:((interest/total)*100).toFixed(1)+"%"}
                 ]
             };
@@ -234,10 +233,10 @@
             const emi=r===0?P/n:P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
             const total=emi*n, interest=total-P;
             return {
-                main:{label:"Monthly EMI",value:"₹"+Math.round(emi).toLocaleString()},
+                main:{label:"Monthly EMI",value:"₹"+Math.round(emi).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Total Interest",value:"₹"+Math.round(interest).toLocaleString()},
-                    {label:"Total Payment",value:"₹"+Math.round(total).toLocaleString()}
+                    {label:"Total Interest",value:"₹"+Math.round(interest).toLocaleString('en-IN')},
+                    {label:"Total Payment",value:"₹"+Math.round(total).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -248,9 +247,9 @@
             const units=v.fixed/contrib;
             const revenue=units*v.price;
             return {
-                main:{label:"Break-Even Units",value:Math.ceil(units).toLocaleString()},
+                main:{label:"Break-Even Units",value:Math.ceil(units).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Break-Even Revenue",value:"₹"+Math.round(revenue).toLocaleString()},
+                    {label:"Break-Even Revenue",value:"₹"+Math.round(revenue).toLocaleString('en-IN')},
                     {label:"Contribution Margin",value:"₹"+contrib.toFixed(2)},
                     {label:"Margin Ratio",value:((contrib/v.price)*100).toFixed(1)+"%"}
                 ]
@@ -264,10 +263,10 @@
             const realValue = v.amount / Math.pow(1 + v.rate/100, v.years);
             const eroded = v.amount - realValue;
             return {
-                main:{label:"Future Cost (same goods)",value:"₹"+Math.round(future).toLocaleString()},
+                main:{label:"Future Cost (same goods)",value:"₹"+Math.round(future).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Real Purchasing Power (in today's ₹)",value:"₹"+Math.round(realValue).toLocaleString()},
-                    {label:"Amount Required Extra",value:"₹"+Math.round(future - v.amount).toLocaleString()},
+                    {label:"Real Purchasing Power (in today's ₹)",value:"₹"+Math.round(realValue).toLocaleString('en-IN')},
+                    {label:"Amount Required Extra",value:"₹"+Math.round(future - v.amount).toLocaleString('en-IN')},
                     {label:"Purchasing Power Erosion",value:((1 - realValue/v.amount)*100).toFixed(1)+"%"},
                     {label:"Effective Annual Erosion",value:v.rate+"% p.a."}
                 ]
@@ -282,8 +281,8 @@
             return {
                 main:{label:"Corpus Lasts",value:`${years}y ${remMonths}m`},
                 secondary:[
-                    {label:"Total Withdrawn",value:"₹"+Math.round(totalWithdrawn).toLocaleString()},
-                    {label:"Monthly Income",value:"₹"+W.toLocaleString()},
+                    {label:"Total Withdrawn",value:"₹"+Math.round(totalWithdrawn).toLocaleString('en-IN')},
+                    {label:"Monthly Income",value:"₹"+W.toLocaleString('en-IN')},
                     {label:"Months",value:Math.floor(months)+" months"}
                 ]
             };
@@ -293,9 +292,9 @@
             const fv=v.amount*Math.pow(1+v.return/100,v.years);
             const gain=fv-v.amount;
             return {
-                main:{label:"Future Value",value:"₹"+Math.round(fv).toLocaleString()},
+                main:{label:"Future Value",value:"₹"+Math.round(fv).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Total Gain",value:"₹"+Math.round(gain).toLocaleString(),pos:true},
+                    {label:"Total Gain",value:"₹"+Math.round(gain).toLocaleString('en-IN'),pos:true},
                     {label:"Return %",value:((gain/v.amount)*100).toFixed(1)+"%",pos:true},
                     {label:"Doubling Time (72 rule)",value:(72/v.return).toFixed(1)+" years"}
                 ],
@@ -310,12 +309,12 @@
             const corpus=v.monthly*((Math.pow(1+r,n)-1)/r)*(1+r);
             const annuityCorpus=corpus*0.4, monthlyPension=annuityCorpus*0.06/12;
             return {
-                main:{label:"Estimated Corpus",value:"₹"+Math.round(corpus).toLocaleString()},
+                main:{label:"Estimated Corpus",value:"₹"+Math.round(corpus).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Lumpsum (60%)",value:"₹"+Math.round(corpus*0.6).toLocaleString()},
-                    {label:"Annuity (40%)",value:"₹"+Math.round(annuityCorpus).toLocaleString()},
-                    {label:"Est. Monthly Pension",value:"₹"+Math.round(monthlyPension).toLocaleString()},
-                    {label:"Total Invested",value:"₹"+(v.monthly*n).toLocaleString()}
+                    {label:"Lumpsum (60%)",value:"₹"+Math.round(corpus*0.6).toLocaleString('en-IN')},
+                    {label:"Annuity (40%)",value:"₹"+Math.round(annuityCorpus).toLocaleString('en-IN')},
+                    {label:"Est. Monthly Pension",value:"₹"+Math.round(monthlyPension).toLocaleString('en-IN')},
+                    {label:"Total Invested",value:"₹"+(v.monthly*n).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -332,16 +331,16 @@
             var leTaxable=Math.max(0,leaveEncash-2500000);
             var totalPayout=gratuity+leaveEncash;
             return {
-                main:{label:"Gratuity Amount",value:"₹"+Math.round(gratuity).toLocaleString()},
+                main:{label:"Gratuity Amount",value:"₹"+Math.round(gratuity).toLocaleString('en-IN')},
                 secondary:[
                     {label:"Tax-Free Limit",value:"₹20,00,000"},
-                    {label:"Taxable Gratuity",value:"₹"+Math.round(taxable).toLocaleString()},
+                    {label:"Taxable Gratuity",value:"₹"+Math.round(taxable).toLocaleString('en-IN')},
                     {label:"Formula",value:"(Basic×15×Years)/26"},
-                    {label:"Leave Encashment ("+leaveBalance+" days)",value:"₹"+Math.round(leaveEncash).toLocaleString()},
+                    {label:"Leave Encashment ("+leaveBalance+" days)",value:"₹"+Math.round(leaveEncash).toLocaleString('en-IN')},
                     {label:"Leave Tax-Free Limit",value:"₹25,00,000"},
-                    {label:"Taxable Leave Encash",value:"₹"+Math.round(leTaxable).toLocaleString()},
-                    {label:"Total Retirement Payout",value:"₹"+Math.round(totalPayout).toLocaleString(),pos:true},
-                    {label:"Total Taxable",value:"₹"+Math.round(taxable+leTaxable).toLocaleString()}
+                    {label:"Taxable Leave Encash",value:"₹"+Math.round(leTaxable).toLocaleString('en-IN')},
+                    {label:"Total Retirement Payout",value:"₹"+Math.round(totalPayout).toLocaleString('en-IN'),pos:true},
+                    {label:"Total Taxable",value:"₹"+Math.round(taxable+leTaxable).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -355,13 +354,13 @@
             const exempt = Math.max(0, Math.min(rule1, rule2, rule3));
             const taxable = annHra - exempt;
             return {
-                main:{label:"HRA Exemption (Annual)",value:"₹"+Math.round(exempt).toLocaleString()},
+                main:{label:"HRA Exemption (Annual)",value:"₹"+Math.round(exempt).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Taxable HRA",value:"₹"+Math.round(taxable).toLocaleString()},
-                    {label:"Rule 1 — Actual HRA",value:"₹"+Math.round(rule1).toLocaleString()},
-                    {label:"Rule 2 — Rent minus 10% Basic",value:"₹"+Math.max(0,Math.round(rule2)).toLocaleString()},
-                    {label:"Rule 3 — "+(isMetro?"50":"40")+"% of Basic",value:"₹"+Math.round(rule3).toLocaleString()},
-                    {label:"Exemption = Minimum of 3 rules",value:"₹"+Math.round(exempt).toLocaleString()}
+                    {label:"Taxable HRA",value:"₹"+Math.round(taxable).toLocaleString('en-IN')},
+                    {label:"Rule 1 — Actual HRA",value:"₹"+Math.round(rule1).toLocaleString('en-IN')},
+                    {label:"Rule 2 — Rent minus 10% Basic",value:"₹"+Math.max(0,Math.round(rule2)).toLocaleString('en-IN')},
+                    {label:"Rule 3 — "+(isMetro?"50":"40")+"% of Basic",value:"₹"+Math.round(rule3).toLocaleString('en-IN')},
+                    {label:"Exemption = Minimum of 3 rules",value:"₹"+Math.round(exempt).toLocaleString('en-IN')}
                 ],
                 tips:["Exemption is the MINIMUM of all 3 rules","Keep rent receipts for amounts above ₹1L/year","Metro cities: Mumbai, Delhi, Kolkata, Chennai"]
             };
@@ -374,10 +373,10 @@
             return {
                 main:{label:"CAGR",value:cagr.toFixed(2)+"%"},
                 secondary:[
-                    {label:"Absolute Gain",value:"₹"+absGain.toLocaleString(),pos:true},
+                    {label:"Absolute Gain",value:"₹"+absGain.toLocaleString('en-IN'),pos:true},
                     {label:"Total Return",value:totalRet.toFixed(2)+"%",pos:true},
-                    {label:"Initial Value",value:"₹"+v.begin.toLocaleString()},
-                    {label:"Final Value",value:"₹"+v.end.toLocaleString()},
+                    {label:"Initial Value",value:"₹"+v.begin.toLocaleString('en-IN')},
+                    {label:"Final Value",value:"₹"+v.end.toLocaleString('en-IN')},
                     {label:"Growth Multiplier",value:(v.end/v.begin).toFixed(2)+"×"}
                 ]
             };
@@ -396,11 +395,11 @@
                 if(bal < 0) bal = 0;
             }
             return {
-                main:{label:"Total Interest Paid",value:"₹"+Math.round(totalInt).toLocaleString()},
+                main:{label:"Total Interest Paid",value:"₹"+Math.round(totalInt).toLocaleString('en-IN')},
                 secondary:[
                     {label:"Months to Pay Off",value:months+(months<600?" months":"+ (very long)")},
-                    {label:"Total Amount Paid",value:"₹"+Math.round(v.balance+totalInt).toLocaleString()},
-                    {label:"Monthly Payment",value:"₹"+Math.round(minPayment).toLocaleString()},
+                    {label:"Total Amount Paid",value:"₹"+Math.round(v.balance+totalInt).toLocaleString('en-IN')},
+                    {label:"Monthly Payment",value:"₹"+Math.round(minPayment).toLocaleString('en-IN')},
                     {label:"Interest Rate (monthly)",value:(v.apr/12).toFixed(2)+"%"}
                 ]
             };
@@ -410,10 +409,10 @@
             const assets=v.cash+v.investments+v.property+v.other;
             const netWorth=assets-v.loans;
             return {
-                main:{label:"Net Worth",value:"₹"+netWorth.toLocaleString()},
+                main:{label:"Net Worth",value:"₹"+netWorth.toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Total Assets",value:"₹"+assets.toLocaleString()},
-                    {label:"Total Liabilities",value:"₹"+v.loans.toLocaleString()},
+                    {label:"Total Assets",value:"₹"+assets.toLocaleString('en-IN')},
+                    {label:"Total Liabilities",value:"₹"+v.loans.toLocaleString('en-IN')},
                     {label:"Debt-to-Asset Ratio",value:((v.loans/assets)*100).toFixed(1)+"%"},
                     {label:"Status",value:netWorth>=0?"✓ Positive":"⚠ Negative"}
                 ]
@@ -448,13 +447,13 @@
             const corpus = annualContrib * ((Math.pow(1+r, n) - 1) / r) * (1+r);
             const invested = monthlyTotal * n * 12;
             return {
-                main:{label:"EPF Corpus",value:"₹"+Math.round(corpus).toLocaleString()},
+                main:{label:"EPF Corpus",value:"₹"+Math.round(corpus).toLocaleString('en-IN')},
                 secondary:[
                     {label:"Employee (12%)",value:"₹"+empContrib.toFixed(0)+"/mo"},
                     {label:"Employer (3.67%)",value:"₹"+empRContrib.toFixed(0)+"/mo"},
                     {label:"Total Monthly",value:"₹"+monthlyTotal.toFixed(0)},
-                    {label:"Total Invested",value:"₹"+Math.round(invested).toLocaleString()},
-                    {label:"Interest Earned",value:"₹"+Math.round(corpus-invested).toLocaleString()}
+                    {label:"Total Invested",value:"₹"+Math.round(invested).toLocaleString('en-IN')},
+                    {label:"Interest Earned",value:"₹"+Math.round(corpus-invested).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -500,10 +499,10 @@
             const absReturn=(gain/invested)*100;
             const cagr=(Math.pow(v.sellNav/v.buyNav,1/v.years)-1)*100;
             return {
-                main:{label:"Current Value",value:"₹"+Math.round(current).toLocaleString()},
+                main:{label:"Current Value",value:"₹"+Math.round(current).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Invested Amount",value:"₹"+Math.round(invested).toLocaleString()},
-                    {label:"Gain",value:"₹"+Math.round(gain).toLocaleString(),pos:gain>=0},
+                    {label:"Invested Amount",value:"₹"+Math.round(invested).toLocaleString('en-IN')},
+                    {label:"Gain",value:"₹"+Math.round(gain).toLocaleString('en-IN'),pos:gain>=0},
                     {label:"Absolute Return",value:absReturn.toFixed(2)+"%",pos:gain>=0},
                     {label:"CAGR",value:cagr.toFixed(2)+"%",pos:gain>=0}
                 ]
@@ -547,21 +546,21 @@
             var oldMarginal=oldTaxable>1000000?'30%':oldTaxable>500000?'20%':oldTaxable>250000?'5%':'0%';
             var newMarginal=newTaxable>2400000?'30%':newTaxable>2000000?'25%':newTaxable>1600000?'20%':newTaxable>1200000?'15%':newTaxable>800000?'10%':newTaxable>400000?'5%':'0%';
             return {
-                main:{label:"Better Regime",value:saving>0?"New Regime saves ₹"+Math.round(saving).toLocaleString():saving<0?"Old Regime saves ₹"+Math.round(-saving).toLocaleString():"Both equal"},
+                main:{label:"Better Regime",value:saving>0?"New Regime saves ₹"+Math.round(saving).toLocaleString('en-IN'):saving<0?"Old Regime saves ₹"+Math.round(-saving).toLocaleString('en-IN'):"Both equal"},
                 secondary:[
-                    {label:"Old Regime Tax",value:"₹"+Math.round(oldT).toLocaleString()},
-                    {label:"Old Taxable Income",value:"₹"+Math.round(oldTaxable).toLocaleString()},
-                    {label:"Old Deductions Used",value:"₹"+Math.round(oldDeductions).toLocaleString()},
+                    {label:"Old Regime Tax",value:"₹"+Math.round(oldT).toLocaleString('en-IN')},
+                    {label:"Old Taxable Income",value:"₹"+Math.round(oldTaxable).toLocaleString('en-IN')},
+                    {label:"Old Deductions Used",value:"₹"+Math.round(oldDeductions).toLocaleString('en-IN')},
                     {label:"Old Effective Rate",value:oldEffRate.toFixed(2)+"%"},
                     {label:"Old Marginal Rate",value:oldMarginal},
-                    {label:"New Regime Tax",value:"₹"+Math.round(newT).toLocaleString()},
-                    {label:"New Taxable Income",value:"₹"+Math.round(newTaxable).toLocaleString()},
+                    {label:"New Regime Tax",value:"₹"+Math.round(newT).toLocaleString('en-IN')},
+                    {label:"New Taxable Income",value:"₹"+Math.round(newTaxable).toLocaleString('en-IN')},
                     {label:"New Effective Rate",value:newEffRate.toFixed(2)+"%"},
                     {label:"New Marginal Rate",value:newMarginal},
-                    {label:"Tax Saving",value:"₹"+Math.round(Math.abs(saving)).toLocaleString()+" with "+(saving>0?"New":"Old")+" Regime",pos:true},
-                    {label:"Monthly Tax (Old)",value:"₹"+Math.round(oldT/12).toLocaleString()},
-                    {label:"Monthly Tax (New)",value:"₹"+Math.round(newT/12).toLocaleString()},
-                    {label:"Break-even Income",value:breakEven>0?"₹"+breakEven.toLocaleString()+" — Old better above this":"Old not better up to ₹50L"}
+                    {label:"Tax Saving",value:"₹"+Math.round(Math.abs(saving)).toLocaleString('en-IN')+" with "+(saving>0?"New":"Old")+" Regime",pos:true},
+                    {label:"Monthly Tax (Old)",value:"₹"+Math.round(oldT/12).toLocaleString('en-IN')},
+                    {label:"Monthly Tax (New)",value:"₹"+Math.round(newT/12).toLocaleString('en-IN')},
+                    {label:"Break-even Income",value:breakEven>0?"₹"+breakEven.toLocaleString('en-IN')+" — Old better above this":"Old not better up to ₹50L"}
                 ],
                 chart:{a:Math.round(oldT),b:Math.round(newT),lA:"Old Regime Tax",lB:"New Regime Tax"}
             };
@@ -580,11 +579,11 @@
                 else { taxLabel="STCG (added to income)"; taxRate=30; tax=Math.max(0,gain)*0.30; }
             }
             return {
-                main:{label:taxLabel+" Tax",value:"₹"+Math.round(tax).toLocaleString()},
+                main:{label:taxLabel+" Tax",value:"₹"+Math.round(tax).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Capital Gain",value:"₹"+gain.toLocaleString(),pos:gain>0,neg:gain<0},
+                    {label:"Capital Gain",value:"₹"+gain.toLocaleString('en-IN'),pos:gain>0,neg:gain<0},
                     {label:"Tax Rate",value:taxRate+"%"},
-                    {label:"Post-Tax Profit",value:"₹"+Math.round(gain-tax).toLocaleString(),pos:true},
+                    {label:"Post-Tax Profit",value:"₹"+Math.round(gain-tax).toLocaleString('en-IN'),pos:true},
                     {label:"Effective Return",value:((v.sellPrice-v.buyPrice-tax)/v.buyPrice*100).toFixed(2)+"%"}
                 ]
             };
@@ -602,12 +601,12 @@
             const newN = Math.log(emi/(emi-newP*r))/Math.log(1+r);
             const monthsSaved = v.rem - Math.ceil(newN);
             return {
-                main:{label:"Interest Saved",value:"₹"+Math.round(saved).toLocaleString(),pos:true},
+                main:{label:"Interest Saved",value:"₹"+Math.round(saved).toLocaleString('en-IN'),pos:true},
                 secondary:[
                     {label:"Months Saved",value:monthsSaved+" months ("+Math.floor(monthsSaved/12)+"y "+monthsSaved%12+"m)"},
-                    {label:"New Outstanding",value:"₹"+Math.round(newP).toLocaleString()},
-                    {label:"Interest Without Prepayment",value:"₹"+Math.round(intBefore).toLocaleString()},
-                    {label:"Interest After Prepayment",value:"₹"+Math.round(intAfter).toLocaleString()}
+                    {label:"New Outstanding",value:"₹"+Math.round(newP).toLocaleString('en-IN')},
+                    {label:"Interest Without Prepayment",value:"₹"+Math.round(intBefore).toLocaleString('en-IN')},
+                    {label:"Interest After Prepayment",value:"₹"+Math.round(intAfter).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -625,11 +624,11 @@
             }
             const gains = fv - totalInvested;
             return {
-                main:{label:"Future Value",value:"₹"+Math.round(fv).toLocaleString()},
+                main:{label:"Future Value",value:"₹"+Math.round(fv).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Total Invested",value:"₹"+Math.round(totalInvested).toLocaleString()},
-                    {label:"Wealth Gained",value:"₹"+Math.round(gains).toLocaleString(),pos:true},
-                    {label:"Final Monthly SIP",value:"₹"+Math.round(monthlySIP).toLocaleString()},
+                    {label:"Total Invested",value:"₹"+Math.round(totalInvested).toLocaleString('en-IN')},
+                    {label:"Wealth Gained",value:"₹"+Math.round(gains).toLocaleString('en-IN'),pos:true},
+                    {label:"Final Monthly SIP",value:"₹"+Math.round(monthlySIP).toLocaleString('en-IN')},
                     {label:"Return Multiple",value:(fv/totalInvested).toFixed(2)+"×"}
                 ],
                 chart:{a:Math.round(totalInvested),b:Math.round(gains),lA:"Invested",lB:"Gains"}
@@ -642,12 +641,12 @@
             const remaining = Math.max(0, v.goal - futureCurrentSavings);
             const monthly = remaining > 0 ? remaining*r/((Math.pow(1+r,n)-1)*(1+r)) : 0;
             return {
-                main:{label:"Monthly Savings Needed",value:"₹"+Math.round(monthly).toLocaleString()},
+                main:{label:"Monthly Savings Needed",value:"₹"+Math.round(monthly).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Target Amount",value:"₹"+v.goal.toLocaleString()},
-                    {label:"Future Value of Current Savings",value:"₹"+Math.round(futureCurrentSavings).toLocaleString()},
-                    {label:"Gap to Fill via SIP",value:"₹"+Math.round(remaining).toLocaleString()},
-                    {label:"Total New Investment",value:"₹"+Math.round(monthly*n).toLocaleString()},
+                    {label:"Target Amount",value:"₹"+v.goal.toLocaleString('en-IN')},
+                    {label:"Future Value of Current Savings",value:"₹"+Math.round(futureCurrentSavings).toLocaleString('en-IN')},
+                    {label:"Gap to Fill via SIP",value:"₹"+Math.round(remaining).toLocaleString('en-IN')},
+                    {label:"Total New Investment",value:"₹"+Math.round(monthly*n).toLocaleString('en-IN')},
                     {label:"Years to Goal",value:v.years+" years"}
                 ]
             };
@@ -660,11 +659,11 @@
             return {
                 main:{label:"Dividend Yield",value:yield_.toFixed(2)+"%"},
                 secondary:[
-                    {label:"Annual Dividend Income",value:"₹"+annualIncome.toLocaleString()},
+                    {label:"Annual Dividend Income",value:"₹"+annualIncome.toLocaleString('en-IN')},
                     {label:"Monthly Income",value:"₹"+(annualIncome/12).toFixed(0)},
                     {label:"Payout Ratio",value:payout.toFixed(1)+"%"},
-                    {label:"Shares Held",value:v.shares.toLocaleString()},
-                    {label:"Investment Value",value:"₹"+(v.price*v.shares).toLocaleString()}
+                    {label:"Shares Held",value:v.shares.toLocaleString('en-IN')},
+                    {label:"Investment Value",value:"₹"+(v.price*v.shares).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -675,10 +674,10 @@
             const profit = currentVal - buyTotal;
             const returns = (profit/buyTotal)*100;
             return {
-                main:{label:"Current Gold Value",value:"₹"+Math.round(currentVal).toLocaleString()},
+                main:{label:"Current Gold Value",value:"₹"+Math.round(currentVal).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Total Buy Cost (incl. making)",value:"₹"+Math.round(buyTotal).toLocaleString()},
-                    {label:"Profit / Loss",value:"₹"+Math.round(profit).toLocaleString(),pos:profit>0,neg:profit<0},
+                    {label:"Total Buy Cost (incl. making)",value:"₹"+Math.round(buyTotal).toLocaleString('en-IN')},
+                    {label:"Profit / Loss",value:"₹"+Math.round(profit).toLocaleString('en-IN'),pos:profit>0,neg:profit<0},
                     {label:"Return",value:returns.toFixed(2)+"%",pos:returns>0},
                     {label:"Gold Rate (per gram)",value:"₹"+(v.currentRate/10).toFixed(0)}
                 ]
@@ -691,7 +690,7 @@
             // where i = quarterly rate, n = total quarters
             const i = v.rate_rd / 4 / 100;
             const n = v.tenure_rd / 3;
-            const M = v.monthly_rd * (Math.pow(1+i, n) - 1) / (1 - Math.pow(1+i, -1/3));
+            const M = i===0 ? v.monthly_rd*v.tenure_rd : v.monthly_rd * (Math.pow(1+i, n) - 1) / (1 - Math.pow(1+i, -1/3));
             const invested = v.monthly_rd * v.tenure_rd;
             const interest = M - invested;
             return {
@@ -818,14 +817,14 @@
             const q3 = Math.round(net * 0.75) - q1 - q2;
             const q4 = net - q1 - q2 - q3;
             return {
-                main:{label:"Net Advance Tax Payable",value:"₹"+net.toLocaleString()},
+                main:{label:"Net Advance Tax Payable",value:"₹"+net.toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Total Tax (incl. cess)",value:"₹"+totalTax.toLocaleString()},
-                    {label:"Less: TDS",value:"₹"+v.tds.toLocaleString()},
-                    {label:"Q1 (Jun 15) — 15%",value:"₹"+q1.toLocaleString()},
-                    {label:"Q2 (Sep 15) — 45%",value:"₹"+(q1+q2).toLocaleString()+" (pay ₹"+q2.toLocaleString()+")"},
-                    {label:"Q3 (Dec 15) — 75%",value:"₹"+(q1+q2+q3).toLocaleString()+" (pay ₹"+q3.toLocaleString()+")"},
-                    {label:"Q4 (Mar 15) — 100%",value:"₹"+net.toLocaleString()+" (pay ₹"+q4.toLocaleString()+")"}
+                    {label:"Total Tax (incl. cess)",value:"₹"+totalTax.toLocaleString('en-IN')},
+                    {label:"Less: TDS",value:"₹"+v.tds.toLocaleString('en-IN')},
+                    {label:"Q1 (Jun 15) — 15%",value:"₹"+q1.toLocaleString('en-IN')},
+                    {label:"Q2 (Sep 15) — 45%",value:"₹"+(q1+q2).toLocaleString('en-IN')+" (pay ₹"+q2.toLocaleString('en-IN')+")"},
+                    {label:"Q3 (Dec 15) — 75%",value:"₹"+(q1+q2+q3).toLocaleString('en-IN')+" (pay ₹"+q3.toLocaleString('en-IN')+")"},
+                    {label:"Q4 (Mar 15) — 100%",value:"₹"+net.toLocaleString('en-IN')+" (pay ₹"+q4.toLocaleString('en-IN')+")"}
                 ],
                 chart:{labels:["Q1 (Jun)","Q2 (Sep)","Q3 (Dec)","Q4 (Mar)"],data:[q1,q2,q3,q4]}
             };
@@ -841,15 +840,15 @@
             // In-hand = gross (CTC) minus employee-side deductions only
             const inhand = v.ctc - pf_emp - v.ptax - v.other_ded;
             return {
-                main:{label:"Monthly In-Hand Salary",value:"₹"+Math.round(inhand).toLocaleString()},
+                main:{label:"Monthly In-Hand Salary",value:"₹"+Math.round(inhand).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Basic Salary",value:"₹"+Math.round(basic).toLocaleString()},
-                    {label:"HRA",value:"₹"+Math.round(hra).toLocaleString()},
-                    {label:"PF (Employee)",value:"₹"+Math.round(pf_emp).toLocaleString()},
-                    {label:"PF (Employer)",value:"₹"+Math.round(pf_er).toLocaleString()},
-                    {label:"Professional Tax",value:"₹"+v.ptax.toLocaleString()},
-                    {label:"Special Allowance",value:"₹"+Math.round(Math.max(0,special)).toLocaleString()},
-                    {label:"Annual In-Hand",value:"₹"+Math.round(inhand*12).toLocaleString(),pos:true}
+                    {label:"Basic Salary",value:"₹"+Math.round(basic).toLocaleString('en-IN')},
+                    {label:"HRA",value:"₹"+Math.round(hra).toLocaleString('en-IN')},
+                    {label:"PF (Employee)",value:"₹"+Math.round(pf_emp).toLocaleString('en-IN')},
+                    {label:"PF (Employer)",value:"₹"+Math.round(pf_er).toLocaleString('en-IN')},
+                    {label:"Professional Tax",value:"₹"+v.ptax.toLocaleString('en-IN')},
+                    {label:"Special Allowance",value:"₹"+Math.round(Math.max(0,special)).toLocaleString('en-IN')},
+                    {label:"Annual In-Hand",value:"₹"+Math.round(inhand*12).toLocaleString('en-IN'),pos:true}
                 ],
                 chart:{labels:["In-Hand","PF (Emp)","PF (Er)","PT","Other Ded"],data:[Math.round(inhand),Math.round(pf_emp),Math.round(pf_er),v.ptax,v.other_ded]}
             };
@@ -869,16 +868,16 @@
             const ptax = 200;
             const inhand = grossMonthly - monthlyPF - ptax;
             return {
-                main:{label:"Monthly In-Hand (est.)",value:"₹"+Math.round(inhand).toLocaleString()},
+                main:{label:"Monthly In-Hand (est.)",value:"₹"+Math.round(inhand).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Annual CTC",value:"₹"+Math.round(ctc).toLocaleString()},
-                    {label:"Monthly Basic",value:"₹"+Math.round(basic/12).toLocaleString()},
-                    {label:"Monthly HRA",value:"₹"+Math.round(hra/12).toLocaleString()},
-                    {label:"Annual Bonus/Variable",value:"₹"+Math.round(bonus).toLocaleString()},
-                    {label:"Employer PF (annual)",value:"₹"+Math.round(pfEr).toLocaleString()},
-                    {label:"Gratuity (annual)",value:"₹"+Math.round(gratAmt).toLocaleString()},
-                    {label:"Medical Insurance",value:"₹"+ins.toLocaleString()},
-                    {label:"Annual In-Hand (approx.)",value:"₹"+Math.round(inhand*12).toLocaleString(),pos:true}
+                    {label:"Annual CTC",value:"₹"+Math.round(ctc).toLocaleString('en-IN')},
+                    {label:"Monthly Basic",value:"₹"+Math.round(basic/12).toLocaleString('en-IN')},
+                    {label:"Monthly HRA",value:"₹"+Math.round(hra/12).toLocaleString('en-IN')},
+                    {label:"Annual Bonus/Variable",value:"₹"+Math.round(bonus).toLocaleString('en-IN')},
+                    {label:"Employer PF (annual)",value:"₹"+Math.round(pfEr).toLocaleString('en-IN')},
+                    {label:"Gratuity (annual)",value:"₹"+Math.round(gratAmt).toLocaleString('en-IN')},
+                    {label:"Medical Insurance",value:"₹"+ins.toLocaleString('en-IN')},
+                    {label:"Annual In-Hand (approx.)",value:"₹"+Math.round(inhand*12).toLocaleString('en-IN'),pos:true}
                 ],
                 chart:{labels:["In-Hand","PF (Emp+Er)","Bonus","Gratuity","Insurance","Tax/PT"],
                     data:[Math.round(inhand*12),Math.round(pfEr+pfEmp),Math.round(bonus),Math.round(gratAmt),ins,ptax*12]}
@@ -895,13 +894,13 @@
             return {
                 main:{label:"CTC Hike",value:hike.toFixed(1)+"%"},
                 secondary:[
-                    {label:"Old CTC",value:"₹"+v.old_ctc.toLocaleString()},
-                    {label:"New CTC",value:"₹"+v.new_ctc.toLocaleString()},
-                    {label:"Old Monthly (fixed)",value:"₹"+oldMonthly.toLocaleString()},
-                    {label:"New Monthly (fixed)",value:"₹"+newMonthly.toLocaleString()},
+                    {label:"Old CTC",value:"₹"+v.old_ctc.toLocaleString('en-IN')},
+                    {label:"New CTC",value:"₹"+v.new_ctc.toLocaleString('en-IN')},
+                    {label:"Old Monthly (fixed)",value:"₹"+oldMonthly.toLocaleString('en-IN')},
+                    {label:"New Monthly (fixed)",value:"₹"+newMonthly.toLocaleString('en-IN')},
                     {label:"Fixed Pay Hike",value:fixedHike.toFixed(1)+"%",pos:fixedHike>0},
-                    {label:"Monthly Increase",value:"₹"+(newMonthly-oldMonthly).toLocaleString(),pos:newMonthly>oldMonthly},
-                    {label:"Relocation/Joining Bonus",value:"₹"+v.relocation.toLocaleString()}
+                    {label:"Monthly Increase",value:"₹"+(newMonthly-oldMonthly).toLocaleString('en-IN'),pos:newMonthly>oldMonthly},
+                    {label:"Relocation/Joining Bonus",value:"₹"+v.relocation.toLocaleString('en-IN')}
                 ],
                 chart:{labels:["Old Fixed","Old Bonus","Old PF","New Fixed","New Bonus","New PF"],
                     data:[Math.round(oldFixed),Math.round(v.old_ctc*v.old_bonus/100),v.old_pf,Math.round(newFixed),Math.round(v.new_ctc*v.new_bonus/100),v.new_pf]}
@@ -917,14 +916,14 @@
             const totalInvested = Math.round(sip) * n + v.existing;
             const returns = v.goal - totalInvested;
             return {
-                main:{label:"Monthly SIP Required",value:"₹"+Math.round(sip).toLocaleString()},
+                main:{label:"Monthly SIP Required",value:"₹"+Math.round(sip).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Target Goal",value:"₹"+v.goal.toLocaleString()},
-                    {label:"Existing Corpus FV",value:"₹"+Math.round(existingFV).toLocaleString()},
-                    {label:"Remaining to Fund",value:"₹"+Math.round(remaining).toLocaleString()},
-                    {label:"Total Investment",value:"₹"+Math.round(totalInvested).toLocaleString()},
-                    {label:"Expected Returns",value:"₹"+Math.round(returns).toLocaleString(),pos:true},
-                    {label:"Daily SIP Equivalent",value:"₹"+Math.round(sip/30).toLocaleString()+"/day"}
+                    {label:"Target Goal",value:"₹"+v.goal.toLocaleString('en-IN')},
+                    {label:"Existing Corpus FV",value:"₹"+Math.round(existingFV).toLocaleString('en-IN')},
+                    {label:"Remaining to Fund",value:"₹"+Math.round(remaining).toLocaleString('en-IN')},
+                    {label:"Total Investment",value:"₹"+Math.round(totalInvested).toLocaleString('en-IN')},
+                    {label:"Expected Returns",value:"₹"+Math.round(returns).toLocaleString('en-IN'),pos:true},
+                    {label:"Daily SIP Equivalent",value:"₹"+Math.round(sip/30).toLocaleString('en-IN')+"/day"}
                 ],
                 chart:{a:Math.round(totalInvested),b:Math.round(Math.max(0,returns)),lA:"Invested",lB:"Returns",
                     timeline:(function(){
@@ -958,13 +957,13 @@
             const ltcg = Math.max(0, returns - 125000);
             const ltcgTax = Math.round(ltcg * 0.125);
             return {
-                main:{label:"Maturity Value",value:"₹"+Math.round(fv).toLocaleString()},
+                main:{label:"Maturity Value",value:"₹"+Math.round(fv).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Total Invested",value:"₹"+invested.toLocaleString()},
-                    {label:"Expected Returns",value:"₹"+Math.round(returns).toLocaleString(),pos:true},
-                    {label:"Annual Tax Saved (80C)",value:"₹"+annualTaxSaved.toLocaleString(),pos:true},
-                    {label:"Total Tax Saved",value:"₹"+totalTaxSaved.toLocaleString(),pos:true},
-                    {label:"LTCG Tax (12.5% above ₹1.25L)",value:"₹"+ltcgTax.toLocaleString()},
+                    {label:"Total Invested",value:"₹"+invested.toLocaleString('en-IN')},
+                    {label:"Expected Returns",value:"₹"+Math.round(returns).toLocaleString('en-IN'),pos:true},
+                    {label:"Annual Tax Saved (80C)",value:"₹"+annualTaxSaved.toLocaleString('en-IN'),pos:true},
+                    {label:"Total Tax Saved",value:"₹"+totalTaxSaved.toLocaleString('en-IN'),pos:true},
+                    {label:"LTCG Tax (12.5% above ₹1.25L)",value:"₹"+ltcgTax.toLocaleString('en-IN')},
                     {label:"Effective Return (with tax benefit)",value:((fv+totalTaxSaved-invested)/invested*100).toFixed(1)+"%",pos:true},
                     {label:"Lock-in Period",value:"3 years (shortest in 80C)"}
                 ],
@@ -983,12 +982,12 @@
             }
             const reinvestTaxBenefit = Math.round(reinvestedInterest * parseFloat(v.taxslab)/100);
             return {
-                main:{label:"Maturity Amount",value:"₹"+Math.round(maturity).toLocaleString()},
+                main:{label:"Maturity Amount",value:"₹"+Math.round(maturity).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Total Interest",value:"₹"+Math.round(interest).toLocaleString(),pos:true},
-                    {label:"Investment",value:"₹"+v.amount.toLocaleString()},
-                    {label:"Tax Saved (80C on principal)",value:"₹"+Math.round(taxBenefit80C).toLocaleString(),pos:true},
-                    {label:"Tax Saved (reinvested interest)",value:"₹"+reinvestTaxBenefit.toLocaleString(),pos:true},
+                    {label:"Total Interest",value:"₹"+Math.round(interest).toLocaleString('en-IN'),pos:true},
+                    {label:"Investment",value:"₹"+v.amount.toLocaleString('en-IN')},
+                    {label:"Tax Saved (80C on principal)",value:"₹"+Math.round(taxBenefit80C).toLocaleString('en-IN'),pos:true},
+                    {label:"Tax Saved (reinvested interest)",value:"₹"+reinvestTaxBenefit.toLocaleString('en-IN'),pos:true},
                     {label:"Effective Return (post-tax benefit)",value:((interest+taxBenefit80C)/v.amount*100).toFixed(1)+"%",pos:true},
                     {label:"Tenure",value:v.tenure+" years (fixed)"}
                 ],
@@ -1020,15 +1019,15 @@
             const corpusMultiplier = {1000:1.7,2000:3.4,3000:5.1,4000:6.8,5000:8.5};
             const corpus = (corpusMultiplier[pensionAmt]||1.7) * 100000;
             return {
-                main:{label:"Monthly Contribution",value:"₹"+contribution.toLocaleString()},
+                main:{label:"Monthly Contribution",value:"₹"+contribution.toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Desired Pension",value:"₹"+pensionAmt.toLocaleString()+"/month"},
+                    {label:"Desired Pension",value:"₹"+pensionAmt.toLocaleString('en-IN')+"/month"},
                     {label:"Years of Contribution",value:yearsToContribute+" years"},
-                    {label:"Total Contribution",value:"₹"+totalContrib.toLocaleString()},
-                    {label:"Corpus at 60",value:"₹"+corpus.toLocaleString()},
+                    {label:"Total Contribution",value:"₹"+totalContrib.toLocaleString('en-IN')},
+                    {label:"Corpus at 60",value:"₹"+corpus.toLocaleString('en-IN')},
                     {label:"Pension Starts at",value:"Age 60"},
                     {label:"Spouse gets pension",value:"Yes, after subscriber"},
-                    {label:"Nominee gets corpus",value:"₹"+corpus.toLocaleString()}
+                    {label:"Nominee gets corpus",value:"₹"+corpus.toLocaleString('en-IN')}
                 ]
             };
         };
@@ -1083,15 +1082,15 @@
             const remaining80c = Math.max(0, 150000 - v.epf - v.ppf - v.elss - v.lic);
             const remaining80ccd = Math.max(0, 50000 - v.nps80ccd);
             return {
-                main:{label:"Total Tax Saved",value:"₹"+taxSaved.toLocaleString()},
+                main:{label:"Total Tax Saved",value:"₹"+taxSaved.toLocaleString('en-IN')},
                 secondary:[
-                    {label:"80C Used / Limit",value:"₹"+sec80c.toLocaleString()+" / ₹1,50,000"},
-                    {label:"80CCD(1B) — NPS",value:"₹"+sec80ccd.toLocaleString()+" / ₹50,000"},
-                    {label:"80D — Medical",value:"₹"+sec80d.toLocaleString()+" / ₹75,000"},
-                    {label:"24B — Home Loan Interest",value:"₹"+sec24b.toLocaleString()+" / ₹2,00,000"},
-                    {label:"Total Deductions",value:"₹"+totalDeductions.toLocaleString()},
-                    {label:"Remaining 80C room",value:"₹"+remaining80c.toLocaleString()},
-                    {label:"Remaining NPS room",value:"₹"+remaining80ccd.toLocaleString()},
+                    {label:"80C Used / Limit",value:"₹"+sec80c.toLocaleString('en-IN')+" / ₹1,50,000"},
+                    {label:"80CCD(1B) — NPS",value:"₹"+sec80ccd.toLocaleString('en-IN')+" / ₹50,000"},
+                    {label:"80D — Medical",value:"₹"+sec80d.toLocaleString('en-IN')+" / ₹75,000"},
+                    {label:"24B — Home Loan Interest",value:"₹"+sec24b.toLocaleString('en-IN')+" / ₹2,00,000"},
+                    {label:"Total Deductions",value:"₹"+totalDeductions.toLocaleString('en-IN')},
+                    {label:"Remaining 80C room",value:"₹"+remaining80c.toLocaleString('en-IN')},
+                    {label:"Remaining NPS room",value:"₹"+remaining80ccd.toLocaleString('en-IN')},
                     {label:"Effective Tax Rate Reduction",value:(totalDeductions/v.income*100).toFixed(1)+"%"}
                 ],
                 chart:{labels:["80C","80CCD(1B)","80D","24B"],data:[sec80c,sec80ccd,sec80d,sec24b]}
@@ -1119,15 +1118,15 @@
             const n = yearsToRetire * 12;
             const sip = remaining > 0 && r > 0 ? remaining * r / ((Math.pow(1+r,n)-1)*(1+r)) : 0;
             return {
-                main:{label:"Retirement Corpus Needed",value:"₹"+Math.round(corpus).toLocaleString()},
+                main:{label:"Retirement Corpus Needed",value:"₹"+Math.round(corpus).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Monthly Expenses at Retirement",value:"₹"+Math.round(futureMonthly).toLocaleString()},
+                    {label:"Monthly Expenses at Retirement",value:"₹"+Math.round(futureMonthly).toLocaleString('en-IN')},
                     {label:"Years to Retirement",value:yearsToRetire+" years"},
                     {label:"Retirement Duration",value:yearsInRetirement+" years"},
-                    {label:"Existing Savings FV",value:"₹"+Math.round(existingFV).toLocaleString()},
-                    {label:"Gap to Fill",value:"₹"+Math.round(remaining).toLocaleString()},
-                    {label:"Monthly SIP Required",value:"₹"+Math.round(sip).toLocaleString()},
-                    {label:"Daily SIP Equivalent",value:"₹"+Math.round(sip/30).toLocaleString()+"/day"}
+                    {label:"Existing Savings FV",value:"₹"+Math.round(existingFV).toLocaleString('en-IN')},
+                    {label:"Gap to Fill",value:"₹"+Math.round(remaining).toLocaleString('en-IN')},
+                    {label:"Monthly SIP Required",value:"₹"+Math.round(sip).toLocaleString('en-IN')},
+                    {label:"Daily SIP Equivalent",value:"₹"+Math.round(sip/30).toLocaleString('en-IN')+"/day"}
                 ],
                 chart:{labels:["Existing FV","SIP Corpus","Gap(if any)"],
                     data:[Math.round(existingFV),Math.round(Math.max(0,remaining)),0],
@@ -1507,7 +1506,7 @@
     var standardLots=(positionSize/100000).toFixed(2);
     var miniLots=(positionSize/10000).toFixed(2);
     return {
-      main:{label:"Position Size",value:positionSize.toLocaleString()+" units"},
+      main:{label:"Position Size",value:positionSize.toLocaleString('en-IN')+" units"},
       secondary:[
         {label:"Standard Lots",value:standardLots},
         {label:"Mini Lots",value:miniLots},
@@ -1582,8 +1581,8 @@
     return {
       main:{label:"Success Rate",value:rate.toFixed(1)+"%"},
       secondary:[
-        {label:"Simulations Run",value:sims.toLocaleString()},
-        {label:"Scenarios Survived",value:success.toLocaleString()+" / "+sims.toLocaleString()},
+        {label:"Simulations Run",value:sims.toLocaleString('en-IN')},
+        {label:"Scenarios Survived",value:success.toLocaleString('en-IN')+" / "+sims.toLocaleString('en-IN')},
         {label:"Median Final Balance",value:"₹"+Math.round(median).toLocaleString('en-IN')},
         {label:"10th Percentile (worst case)",value:"₹"+Math.round(p10).toLocaleString('en-IN')},
         {label:"90th Percentile (best case)",value:"₹"+Math.round(p90).toLocaleString('en-IN')},

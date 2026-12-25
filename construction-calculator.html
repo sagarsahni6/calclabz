@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://calclabz.com/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Calc Labz — 300+ Free Online Calculators for Finance, Health, Math & More">
+    <meta property="og:image:alt" content="Calc Labz — 268 Free Online Calculators for Finance, Health, Math & More">
 
     <!-- ═══ TWITTER CARD ═══ -->
     <meta name="twitter:card" content="summary_large_image">
@@ -31,7 +31,7 @@
     <meta name="twitter:title" content="Construction Estimator — Free Online Calculator | Calc Labz">
     <meta name="twitter:description" content="Estimate construction costs per square foot for residential buildings in India. Factor in floors, finish level, location, and material quality.">
     <meta name="twitter:image" content="https://calclabz.com/og-image.png">
-    <meta name="twitter:image:alt" content="Calc Labz — 300+ Free Online Calculators">
+    <meta name="twitter:image:alt" content="Calc Labz — 268 Free Online Calculators">
 
     <!-- ═══ PWA / APP META ═══ -->
     <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
@@ -66,8 +66,8 @@
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 
     <!-- ═══ MAIN CSS (non-blocking: media=print, swapped by css-swap.js) ═══ -->
-    <link rel="stylesheet" href="assets/css/main.css" media="print" id="css-main">
-    <noscript><link rel="stylesheet" href="assets/css/main.css"></noscript>
+    <link rel="stylesheet" href="assets/css/main.css?v=27" media="print" id="css-main">
+    <noscript><link rel="stylesheet" href="assets/css/main.css?v=27"></noscript>
 
     <!-- ═══ CRITICAL INLINE CSS (P3) — ~6KB, unblocks FCP ═══ -->
     <!-- Covers all above-the-fold elements: header, body, layout, cards, hero, nav -->
@@ -430,7 +430,7 @@ button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}
     <!-- ═══ HEADER ═══ -->
     <header class="hdr">
         <button class="hamburger" id="hamburger-btn" aria-label="Open navigation menu"><i class="fas fa-bars" aria-hidden="true"></i></button>
-        <div class="hdr-logo"><a href="/" aria-label="Calc Labz Home"><img src="/calclabz-logo.png" alt="Calc Labz" width="160" height="32" fetchpriority="high"></a></div>
+        <div class="hdr-logo"><a href="/" aria-label="Calc Labz Home"><img loading="lazy" decoding="async" src="/calclabz-logo.png" alt="Calc Labz" width="160" height="32" fetchpriority="high"></a></div>
         <div class="hdr-search" role="search" aria-label="Search calculators">
             <i class="fas fa-search" aria-hidden="true"></i>
             <input type="text" id="srInput" placeholder="Search calculators… (Ctrl+K)" aria-label="Search calculators" aria-autocomplete="list" aria-controls="srDrop" aria-expanded="false" role="combobox" autocomplete="off">
@@ -633,8 +633,8 @@ button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}
     <footer class="footer">
         <div class="footer-grid">
             <div class="footer-col">
-                <div class="footer-brand"><a href="/" aria-label="Calc Labz Home"><img src="/calclabz-logo.png" alt="Calc Labz" width="140" height="30"></a></div>
-                <div class="footer-tagline">300+ free online calculators for finance, health, math, engineering &amp; more. Instant results, zero signup.</div>
+                <div class="footer-brand"><a href="/" aria-label="Calc Labz Home"><img loading="lazy" decoding="async" src="/calclabz-logo.png" alt="Calc Labz" width="140" height="30"></a></div>
+                <div class="footer-tagline">268 free online calculators for finance, health, math, engineering &amp; more. Instant results, zero signup.</div>
                 <div class="footer-trust">
                     <span><i class="fas fa-check-circle" aria-hidden="true"></i>Free Forever</span>
                     <span><i class="fas fa-lock" aria-hidden="true"></i>No Data Collected</span>
@@ -682,18 +682,13 @@ button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}
 
     <!-- ═══ SCRIPTS (deferred) ═══ -->
     <!-- css-swap.js MUST be first: swaps non-blocking stylesheets from media="print" to "all" -->
-    <script defer src="assets/js/css-swap.js"></script>
+    <script defer src="assets/js/css-swap.js?v=27"></script>
     <!-- P1: calculators-core.js replaces monolithic calculators.js (333KB→100KB) -->
     <!-- Per-category files (finance/health/math etc.) lazy-load on first use -->
-    <script defer src="assets/js/calculators-core.js"></script>
-    <script defer src="assets/js/blog-posts.js"></script>
-    <script defer src="assets/js/blog-content-finance.js"></script>
-    <script defer src="assets/js/blog-content-health.js"></script>
-    <script defer src="assets/js/blog-content-education.js"></script>
-    <script defer src="assets/js/blog-content-lifestyle.js"></script>
-    <script defer src="assets/js/faq-data.js"></script>
-    <script defer src="assets/js/formulas.js"></script>
-    <script defer src="assets/js/consent.js"></script>
-    <script defer src="assets/js/app.js"></script>
+    <script defer src="assets/js/calculators-core.js?v=27"></script>
+    <script defer src="assets/js/faq-data.js?v=27"></script>
+    <script defer src="assets/js/formulas.js?v=27"></script>
+    <script defer src="assets/js/consent.js?v=27"></script>
+    <script defer src="assets/js/app.js?v=27"></script>
 </body>
 </html>
