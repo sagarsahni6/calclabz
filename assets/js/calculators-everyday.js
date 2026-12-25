@@ -46,12 +46,12 @@
   if(DB['salary'] && DB['salary'].calc===null) DB['salary'].calc=function(v){
             const net=v.ctc-v.pf-v.tax;
             return {
-                main:{label:"Monthly In-Hand",value:"₹"+Math.round(net/12).toLocaleString()},
+                main:{label:"Monthly In-Hand",value:"₹"+Math.round(net/12).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Annual In-Hand",value:"₹"+net.toLocaleString()},
-                    {label:"Weekly",value:"₹"+Math.round(net/52).toLocaleString()},
-                    {label:"Daily (22 working days)",value:"₹"+Math.round(net/12/22).toLocaleString()},
-                    {label:"Hourly",value:"₹"+Math.round(net/12/22/8).toLocaleString()}
+                    {label:"Annual In-Hand",value:"₹"+net.toLocaleString('en-IN')},
+                    {label:"Weekly",value:"₹"+Math.round(net/52).toLocaleString('en-IN')},
+                    {label:"Daily (22 working days)",value:"₹"+Math.round(net/12/22).toLocaleString('en-IN')},
+                    {label:"Hourly",value:"₹"+Math.round(net/12/22/8).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -61,11 +61,11 @@
             const r=v.rate/12/100, n=v.tenure;
             const loan=eligible*(Math.pow(1+r,n)-1)/(r*Math.pow(1+r,n));
             return {
-                main:{label:"Max Eligible EMI",value:"₹"+eligible.toLocaleString()},
+                main:{label:"Max Eligible EMI",value:"₹"+eligible.toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Max Loan Amount",value:"₹"+Math.round(loan).toLocaleString()},
+                    {label:"Max Loan Amount",value:"₹"+Math.round(loan).toLocaleString('en-IN')},
                     {label:"FOIR Used",value:"50%"},
-                    {label:"Available after EMI",value:"₹"+(v.income-eligible).toLocaleString()}
+                    {label:"Available after EMI",value:"₹"+(v.income-eligible).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -104,11 +104,11 @@
             const maxLoan=maxEMI*(Math.pow(1+r,n)-1)/(r*Math.pow(1+r,n));
             const maxPrice=maxLoan+v.down;
             return {
-                main:{label:"Max Home Price",value:"₹"+Math.round(maxPrice).toLocaleString()},
+                main:{label:"Max Home Price",value:"₹"+Math.round(maxPrice).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Max Loan",value:"₹"+Math.round(maxLoan).toLocaleString()},
-                    {label:"Max EMI (40% income)",value:"₹"+Math.round(maxEMI).toLocaleString()},
-                    {label:"Down Payment",value:"₹"+v.down.toLocaleString()},
+                    {label:"Max Loan",value:"₹"+Math.round(maxLoan).toLocaleString('en-IN')},
+                    {label:"Max EMI (40% income)",value:"₹"+Math.round(maxEMI).toLocaleString('en-IN')},
+                    {label:"Down Payment",value:"₹"+v.down.toLocaleString('en-IN')},
                     {label:"Down %",value:((v.down/maxPrice)*100).toFixed(1)+"%"}
                 ]
             };
@@ -160,7 +160,7 @@
                     {label:"Raw File Size",value:fileMB+" MB"},
                     {label:"Print Size",value:`${printW}×${printH} cm at ${v.dpi} DPI`},
                     {label:"Aspect Ratio",value:arStr},
-                    {label:"Total Pixels",value:(v.width*v.height).toLocaleString()}
+                    {label:"Total Pixels",value:(v.width*v.height).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -191,12 +191,12 @@
             const saved=normalInterest-newInterest;
             const monthsSaved=v.remaining-newMonths;
             return {
-                main:{label:"Interest Saved",value:"₹"+Math.round(saved).toLocaleString()},
+                main:{label:"Interest Saved",value:"₹"+Math.round(saved).toLocaleString('en-IN')},
                 secondary:[
                     {label:"Months Saved",value:Math.round(monthsSaved)+" months"},
                     {label:"New Tenure",value:Math.round(newMonths)+" months"},
-                    {label:"Current EMI",value:"₹"+Math.round(emi).toLocaleString()},
-                    {label:"New EMI (with extra)",value:"₹"+Math.round(newEmi).toLocaleString()}
+                    {label:"Current EMI",value:"₹"+Math.round(emi).toLocaleString('en-IN')},
+                    {label:"New EMI (with extra)",value:"₹"+Math.round(newEmi).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -211,11 +211,11 @@
             return {
                 main:{label:"Better Option",value:diff>0?"Buying":"Renting"},
                 secondary:[
-                    {label:"Future Property Value",value:"₹"+Math.round(futureValue).toLocaleString()},
-                    {label:"Capital Gain",value:"₹"+Math.round(capitalGain).toLocaleString()},
-                    {label:"Total EMI Paid",value:"₹"+totalEmi.toLocaleString()},
-                    {label:"Total Rent Paid",value:"₹"+totalRent.toLocaleString()},
-                    {label:"Net Cost of Buying",value:"₹"+Math.round(netCostBuy).toLocaleString()}
+                    {label:"Future Property Value",value:"₹"+Math.round(futureValue).toLocaleString('en-IN')},
+                    {label:"Capital Gain",value:"₹"+Math.round(capitalGain).toLocaleString('en-IN')},
+                    {label:"Total EMI Paid",value:"₹"+totalEmi.toLocaleString('en-IN')},
+                    {label:"Total Rent Paid",value:"₹"+totalRent.toLocaleString('en-IN')},
+                    {label:"Net Cost of Buying",value:"₹"+Math.round(netCostBuy).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -244,10 +244,10 @@
             const breakEvenDiff=300000; // avg EV premium
             const paybackYears=breakEvenDiff/Math.max(1,saving);
             return {
-                main:{label:"Annual Saving (EV)",value:"₹"+Math.round(saving).toLocaleString()},
+                main:{label:"Annual Saving (EV)",value:"₹"+Math.round(saving).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Petrol Annual Cost",value:"₹"+Math.round(petrolAnnual).toLocaleString()},
-                    {label:"EV Annual Cost",value:"₹"+Math.round(evAnnual).toLocaleString()},
+                    {label:"Petrol Annual Cost",value:"₹"+Math.round(petrolAnnual).toLocaleString('en-IN')},
+                    {label:"EV Annual Cost",value:"₹"+Math.round(evAnnual).toLocaleString('en-IN')},
                     {label:"Payback Period (est ₹3L premium)",value:paybackYears.toFixed(1)+" years"},
                     {label:"CO₂ Saved (approx)",value:Math.round((v.kmPerYear/v.petrolMileage)*2.31)+" kg/yr"}
                 ]
@@ -277,13 +277,13 @@
             const netWorth = assets - liabilities;
             const ratio = assets>0?(liabilities/assets*100):0;
             return {
-                main:{label:"Net Worth",value:"₹"+netWorth.toLocaleString(),pos:netWorth>0,neg:netWorth<0},
+                main:{label:"Net Worth",value:"₹"+netWorth.toLocaleString('en-IN'),pos:netWorth>0,neg:netWorth<0},
                 secondary:[
-                    {label:"Total Assets",value:"₹"+assets.toLocaleString()},
-                    {label:"Total Liabilities",value:"₹"+liabilities.toLocaleString()},
+                    {label:"Total Assets",value:"₹"+assets.toLocaleString('en-IN')},
+                    {label:"Total Liabilities",value:"₹"+liabilities.toLocaleString('en-IN')},
                     {label:"Debt-to-Asset Ratio",value:ratio.toFixed(1)+"%"},
                     {label:"Financial Health",value:ratio<30?"Strong":ratio<50?"Moderate":ratio<80?"Weak":"Over-leveraged"},
-                    {label:"Liquid Assets",value:"₹"+(v.cash+v.stocks).toLocaleString()}
+                    {label:"Liquid Assets",value:"₹"+(v.cash+v.stocks).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -298,13 +298,13 @@
             const misc = (catering+venue+decor+photography+clothes)*0.15;
             const total = catering+venue+decor+photography+clothes+misc;
             return {
-                main:{label:"Estimated Total Budget",value:"₹"+Math.round(total).toLocaleString()},
+                main:{label:"Estimated Total Budget",value:"₹"+Math.round(total).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Catering ("+v.guests+" guests × "+v.func+" functions)",value:"₹"+Math.round(catering).toLocaleString()},
-                    {label:"Venue & Decoration",value:"₹"+Math.round(venue+decor).toLocaleString()},
-                    {label:"Photography & Video",value:"₹"+Math.round(photography).toLocaleString()},
-                    {label:"Clothes & Jewelry (est.)",value:"₹"+Math.round(clothes).toLocaleString()},
-                    {label:"Miscellaneous (15%)",value:"₹"+Math.round(misc).toLocaleString()}
+                    {label:"Catering ("+v.guests+" guests × "+v.func+" functions)",value:"₹"+Math.round(catering).toLocaleString('en-IN')},
+                    {label:"Venue & Decoration",value:"₹"+Math.round(venue+decor).toLocaleString('en-IN')},
+                    {label:"Photography & Video",value:"₹"+Math.round(photography).toLocaleString('en-IN')},
+                    {label:"Clothes & Jewelry (est.)",value:"₹"+Math.round(clothes).toLocaleString('en-IN')},
+                    {label:"Miscellaneous (15%)",value:"₹"+Math.round(misc).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -314,11 +314,11 @@
             const maxRent = Math.round(available*0.9); // 90% of available for rent
             const rentPct = (maxRent/v.salary_r*100);
             return {
-                main:{label:"Max Affordable Rent",value:"₹"+Math.max(0,maxRent).toLocaleString()},
+                main:{label:"Max Affordable Rent",value:"₹"+Math.max(0,maxRent).toLocaleString('en-IN')},
                 secondary:[
                     {label:"Rent as % of Income",value:rentPct.toFixed(1)+"%"},
-                    {label:"Recommended Limit (30%)",value:"₹"+(v.salary_r*0.3).toLocaleString()},
-                    {label:"Surplus After Rent",value:"₹"+Math.max(0,available-maxRent).toLocaleString()},
+                    {label:"Recommended Limit (30%)",value:"₹"+(v.salary_r*0.3).toLocaleString('en-IN')},
+                    {label:"Surplus After Rent",value:"₹"+Math.max(0,available-maxRent).toLocaleString('en-IN')},
                     {label:"Status",value:rentPct<=30?"✅ Comfortable":rentPct<=40?"⚠️ Manageable":"❌ Stretched"}
                 ]
             };
@@ -330,13 +330,13 @@
             const hourlyRate = dailyRate/v.hoursPerDay;
             const monthly = grossNeeded/12;
             return {
-                main:{label:"Hourly Rate",value:"₹"+Math.round(hourlyRate).toLocaleString()},
+                main:{label:"Hourly Rate",value:"₹"+Math.round(hourlyRate).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Daily Rate",value:"₹"+Math.round(dailyRate).toLocaleString()},
-                    {label:"Monthly Billing Target",value:"₹"+Math.round(monthly).toLocaleString()},
-                    {label:"Annual Gross Needed",value:"₹"+Math.round(grossNeeded).toLocaleString()},
-                    {label:"Tax Provision",value:"₹"+Math.round(grossNeeded*v.tax_fl/100).toLocaleString()},
-                    {label:"Break-even Day Rate",value:"₹"+Math.round(v.expenses_fl/v.workDays).toLocaleString()}
+                    {label:"Daily Rate",value:"₹"+Math.round(dailyRate).toLocaleString('en-IN')},
+                    {label:"Monthly Billing Target",value:"₹"+Math.round(monthly).toLocaleString('en-IN')},
+                    {label:"Annual Gross Needed",value:"₹"+Math.round(grossNeeded).toLocaleString('en-IN')},
+                    {label:"Tax Provision",value:"₹"+Math.round(grossNeeded*v.tax_fl/100).toLocaleString('en-IN')},
+                    {label:"Break-even Day Rate",value:"₹"+Math.round(v.expenses_fl/v.workDays).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -369,12 +369,12 @@
             const totalAnnual=annEmi+annFuel+v.insurance+v.maintenance+depreciation;
             const perKm=totalAnnual/v.kmYear;
             return {
-                main:{label:"Annual Ownership Cost",value:"₹"+Math.round(totalAnnual).toLocaleString()},
+                main:{label:"Annual Ownership Cost",value:"₹"+Math.round(totalAnnual).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Monthly EMI",value:"₹"+Math.round(emi).toLocaleString()},
-                    {label:"Annual Fuel Cost",value:"₹"+Math.round(annFuel).toLocaleString()},
-                    {label:"Insurance + Maintenance",value:"₹"+(v.insurance+v.maintenance).toLocaleString()},
-                    {label:"Depreciation (Year 1 ~15%)",value:"₹"+Math.round(depreciation).toLocaleString()},
+                    {label:"Monthly EMI",value:"₹"+Math.round(emi).toLocaleString('en-IN')},
+                    {label:"Annual Fuel Cost",value:"₹"+Math.round(annFuel).toLocaleString('en-IN')},
+                    {label:"Insurance + Maintenance",value:"₹"+(v.insurance+v.maintenance).toLocaleString('en-IN')},
+                    {label:"Depreciation (Year 1 ~15%)",value:"₹"+Math.round(depreciation).toLocaleString('en-IN')},
                     {label:"Cost per km",value:"₹"+perKm.toFixed(1)}
                 ]
             };
@@ -430,13 +430,13 @@
             const buffer=stay*0.15;
             const total=stay+v.flights_t+buffer;
             return {
-                main:{label:"Estimated Total Budget",value:"₹"+Math.round(total).toLocaleString()},
+                main:{label:"Estimated Total Budget",value:"₹"+Math.round(total).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Daily Cost ("+v.people_t+" people)",value:"₹"+dailyCost.toLocaleString()},
-                    {label:"Accommodation + Food ("+v.days+"d)",value:"₹"+stay.toLocaleString()},
-                    {label:"Flights",value:"₹"+v.flights_t.toLocaleString()},
-                    {label:"Buffer (15%)",value:"₹"+Math.round(buffer).toLocaleString()},
-                    {label:"Per Person Total",value:"₹"+Math.round(total/v.people_t).toLocaleString()}
+                    {label:"Daily Cost ("+v.people_t+" people)",value:"₹"+dailyCost.toLocaleString('en-IN')},
+                    {label:"Accommodation + Food ("+v.days+"d)",value:"₹"+stay.toLocaleString('en-IN')},
+                    {label:"Flights",value:"₹"+v.flights_t.toLocaleString('en-IN')},
+                    {label:"Buffer (15%)",value:"₹"+Math.round(buffer).toLocaleString('en-IN')},
+                    {label:"Per Person Total",value:"₹"+Math.round(total/v.people_t).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -551,15 +551,15 @@
             const breakEvenKm = (v.ev_price - v.petrol_price) / ((v.petrol_rate/v.mileage) - (v.elec_rate/v.ev_efficiency));
             const breakEvenYears = breakEvenKm / (v.daily_km * 365);
             return {
-                main:{label:"8-Year Net Savings (EV)",value:"₹"+Math.round(netSaving).toLocaleString()+(netSaving>0?" ✓":" ❌")},
+                main:{label:"8-Year Net Savings (EV)",value:"₹"+Math.round(netSaving).toLocaleString('en-IN')+(netSaving>0?" ✓":" ❌")},
                 secondary:[
-                    {label:"Total Petrol/Diesel Cost",value:"₹"+Math.round(petrolCost).toLocaleString()},
-                    {label:"Total EV Charging Cost",value:"₹"+Math.round(evEnergyCost).toLocaleString()},
-                    {label:"Fuel Savings",value:"₹"+Math.round(fuelSaving).toLocaleString(),pos:true},
-                    {label:"Maintenance Savings",value:"₹"+Math.round(maintSaving).toLocaleString(),pos:true},
-                    {label:"Total Petrol Ownership",value:"₹"+Math.round(totalPetrolCost).toLocaleString()},
-                    {label:"Total EV Ownership",value:"₹"+Math.round(totalEVCost).toLocaleString()},
-                    {label:"Break-Even Distance",value:Math.round(breakEvenKm).toLocaleString()+" km"},
+                    {label:"Total Petrol/Diesel Cost",value:"₹"+Math.round(petrolCost).toLocaleString('en-IN')},
+                    {label:"Total EV Charging Cost",value:"₹"+Math.round(evEnergyCost).toLocaleString('en-IN')},
+                    {label:"Fuel Savings",value:"₹"+Math.round(fuelSaving).toLocaleString('en-IN'),pos:true},
+                    {label:"Maintenance Savings",value:"₹"+Math.round(maintSaving).toLocaleString('en-IN'),pos:true},
+                    {label:"Total Petrol Ownership",value:"₹"+Math.round(totalPetrolCost).toLocaleString('en-IN')},
+                    {label:"Total EV Ownership",value:"₹"+Math.round(totalEVCost).toLocaleString('en-IN')},
+                    {label:"Break-Even Distance",value:Math.round(breakEvenKm).toLocaleString('en-IN')+" km"},
                     {label:"Break-Even Time",value:breakEvenYears.toFixed(1)+" years"}
                 ],
                 chart:{labels:["EV Purchase","EV Running","EV Maint","Petrol Purchase","Petrol Fuel","Petrol Maint"],
@@ -658,7 +658,7 @@
         {label:"LTV:CAC Ratio",value:ltvCacRatio.toFixed(1)+"× "+(ltvCacRatio>=3?"✅":"⚠ aim for 3×+")},
         {label:"CAC Payback",value:paybackMonths.toFixed(1)+" months"},
         {label:"Annual Plan Price",value:"₹"+Math.round(annualPrice)+" (save ₹"+Math.round(annualSaving)+")"},
-        {label:"Subscribers in 6 months",value:subs6mo.toLocaleString()}
+        {label:"Subscribers in 6 months",value:subs6mo.toLocaleString('en-IN')}
       ]
     };
   };

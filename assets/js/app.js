@@ -6,6 +6,7 @@
 // ── FAST INR FORMATTER (P5) ────────────────────────
 // 10-15x faster than toLocaleString('en-IN') — safe for 60fps animation loops
 function formatINR(n) {
+    if (!isFinite(n)) return '—';
     n = Math.round(n);
     if (n < 0) return '-' + formatINR(-n);
     var s = n.toString();
@@ -30,19 +31,48 @@ var _undoStack = {};
 
 // ── LAZY CALC LOADER (P1) ──────────────────────────
 // Maps category → script file; loaded once on first use
+var ASSET_VER = '27'; // bump with sw.js CACHE_VER + scripts/apply-uiux.js
 var _loadedCategories = {};
 var _categoryScriptMap = {
-    math: '/assets/js/calculators-math.js',
-    finance: '/assets/js/calculators-finance.js',
-    health: '/assets/js/calculators-health.js',
-    unit: '/assets/js/calculators-unit.js',
-    datetime: '/assets/js/calculators-datetime.js',
-    engineering: '/assets/js/calculators-engineering.js',
-    science: '/assets/js/calculators-science.js',
-    construction: '/assets/js/calculators-construction.js',
-    everyday: '/assets/js/calculators-everyday.js',
-    education: '/assets/js/calculators-education.js'
+    math: '/assets/js/calculators-math.js?v=' + ASSET_VER,
+    finance: '/assets/js/calculators-finance.js?v=' + ASSET_VER,
+    health: '/assets/js/calculators-health.js?v=' + ASSET_VER,
+    unit: '/assets/js/calculators-unit.js?v=' + ASSET_VER,
+    datetime: '/assets/js/calculators-datetime.js?v=' + ASSET_VER,
+    engineering: '/assets/js/calculators-engineering.js?v=' + ASSET_VER,
+    science: '/assets/js/calculators-science.js?v=' + ASSET_VER,
+    construction: '/assets/js/calculators-construction.js?v=' + ASSET_VER,
+    everyday: '/assets/js/calculators-everyday.js?v=' + ASSET_VER,
+    education: '/assets/js/calculators-education.js?v=' + ASSET_VER
 };
+
+
+// ── LAZY EXTRAS (Phase 2 JS diet) ──────────────────
+// Blog (~560KB) and formula/FAQ data load only when actually needed.
+var _scriptPromises = {};
+function loadScriptOnce(src) {
+    if (_scriptPromises[src]) return _scriptPromises[src];
+    _scriptPromises[src] = new Promise(function (resolve) {
+        var el = document.createElement('script');
+        el.src = src; el.onload = resolve; el.onerror = resolve; // degrade gracefully
+        document.head.appendChild(el);
+    });
+    return _scriptPromises[src];
+}
+function ensureBlogLoaded(cb) {
+    if (typeof BLOG_POSTS !== 'undefined' && typeof BLOG_CONTENT !== 'undefined') { cb(); return; }
+    loadScriptOnce('/assets/js/blog-posts.js?v=' + ASSET_VER)
+        .then(function(){ return Promise.all(['finance','health','education','lifestyle'].map(function(c){ return loadScriptOnce('/assets/js/blog-content-' + c + '.js?v=' + ASSET_VER); })); })
+        .then(function(){ return loadScriptOnce('/assets/js/faq-data.js?v=' + ASSET_VER); })
+        .then(cb);
+}
+function ensureCalcExtrasLoaded(cb) {
+    var jobs = [];
+    if (typeof CALC_FORMULAS === 'undefined') jobs.push(loadScriptOnce('/assets/js/formulas.js?v=' + ASSET_VER));
+    if (typeof RICH_FAQS === 'undefined') jobs.push(loadScriptOnce('/assets/js/faq-data.js?v=' + ASSET_VER));
+    if (!jobs.length) { cb(); return; }
+    Promise.all(jobs).then(cb);
+}
 
 // Callback registry — queued actions waiting for a category to load
 var _pendingCalcCallbacks = {};
@@ -510,10 +540,10 @@ function openCalc(catKey, calcId) {
             s.textContent = '@keyframes spin{to{transform:rotate(360deg)}}';
             document.head.appendChild(s);
         }
-        ensureCalcLoaded(calcId, function () { _openCalcRender(catKey, calcId); });
+        ensureCalcLoaded(calcId, function () { ensureCalcExtrasLoaded(function(){ _openCalcRender(catKey, calcId); }); });
         return;
     }
-    _openCalcRender(catKey, calcId);
+    ensureCalcExtrasLoaded(function(){ _openCalcRender(catKey, calcId); });
 }
 
 function _openCalcRender(catKey, calcId) {
@@ -528,7 +558,7 @@ function _openCalcRender(catKey, calcId) {
     var inputsHTML = calc.inputs.map(function (inp) {
         var tip = INPUT_TIPS[inp.id] ? '<span class="tip-ico" title="' + escHtml(INPUT_TIPS[inp.id]) + '">?</span>' : '';
         if (inp.type === 'select') {
-            return '<div class="inp-grp"><div class="tip-wrap"><label>' + inp.label + '</label>' + tip + '</div>'
+            return '<div class="inp-grp"><div class="tip-wrap"><label for="inp_' + inp.id + '">' + inp.label + '</label>' + tip + '</div>'
                 + '<div class="inp-wrap"><select id="inp_' + inp.id + '" data-action-change="calculate" data-calcid="' + calcId + '">'
                 + inp.options.map(function (o) { return '<option>' + o + '</option>'; }).join('') + '</select></div></div>';
         }
@@ -544,7 +574,7 @@ function _openCalcRender(catKey, calcId) {
         var d = inp.default !== undefined ? inp.default : '';
         return '<div class="inp-grp" id="inpgrp_' + inp.id + '"><div class="tip-wrap"><label>' + inp.label + '</label>' + tip + '</div>'
             + '<div class="inp-wrap">' + (inp.prefix ? '<span class="inp-pfx">' + inp.prefix + '</span>' : '')
-            + '<input type="number" id="inp_' + inp.id + '" value="' + d + '" step="any" class="' + (inp.prefix ? 'has-pfx' : '') + (inp.suffix ? ' has-sfx' : '') + '" data-action-input="debouncedCalculate" data-calcid="' + calcId + '">'
+            + '<input type="number" inputmode="decimal" id="inp_' + inp.id + '" value="' + d + '" step="any" aria-describedby="err_' + inp.id + '" class="' + (inp.prefix ? 'has-pfx' : '') + (inp.suffix ? ' has-sfx' : '') + '" data-action-input="debouncedCalculate" data-calcid="' + calcId + '">'
             + (inp.suffix ? '<span class="inp-sfx">' + inp.suffix + '</span>' : '') + '</div>'
             + '<div class="inp-error" id="err_' + inp.id + '"></div></div>';
     }).join('');
@@ -603,14 +633,18 @@ function _openCalcRender(catKey, calcId) {
         + '<button class="ibtn" data-action="savePDF" data-calcid="' + calcId + '" title="Save PDF" aria-label="Save PDF"><i class="fas fa-file-pdf"></i></button>'
         + '<button class="ibtn" data-action="openCmpMode" data-cat="' + catKey + '" data-calcid="' + calcId + '" title="Compare" aria-label="Compare"><i class="fas fa-columns"></i></button>'
         + '</div></div></div>'
-        + '<div class="calc-badges">' + (fData ? '<span class="badge-verified"><i class="fas fa-check-circle"></i>Verified Formula</span>' : '<span class="badge-standard"><i class="fas fa-calculator"></i>Standard Formula</span>') + '<span class="badge-updated"><i class="fas fa-clock"></i>Updated 2026</span></div>'
+        + '<div class="calc-badges">' + (fData ? '<span class="badge-verified"><i class="fas fa-check-circle"></i>Verified Formula</span>' : '<span class="badge-standard"><i class="fas fa-calculator"></i>Standard Formula</span>') + '<span class="badge-updated"><i class="fas fa-clock"></i>Updated Dec 2026</span></div>'
         + presetsHTML
         + '<div class="inp-grid">' + inputsHTML + '</div>'
         + '<div class="btn-row"><button class="btn btn-p" data-action="calculate" data-calcid="' + calcId + '"><i class="fas fa-calculator"></i> Calculate</button>'
         + '<button class="btn btn-s" data-action="resetCalc" data-calcid="' + calcId + '"><i class="fas fa-redo"></i> Reset</button>'
         + '<button class="undo-btn" data-action="undoCalc" data-calcid="' + calcId + '"><i class="fas fa-undo"></i> Undo</button>'
         + '<button class="preset-save" data-action="savePreset" data-calcid="' + calcId + '"><i class="fas fa-bookmark"></i> Save Preset</button></div>'
-        + '<div class="results" id="res-' + calcId + '" style="display:none"></div>'
+        + '<div class="results" id="res-' + calcId + '" style="display:none" aria-live="polite"></div>'
+        + '<div class="result-actions" id="resActions-' + calcId + '" style="display:none">'
+        + '<button class="btn btn-s" data-action="copyResult" data-calcid="' + calcId + '"><i class="fas fa-copy"></i> Copy result</button>'
+        + '<button class="btn btn-s" data-action="savePDF" data-calcid="' + calcId + '"><i class="fas fa-print"></i> Print / PDF</button></div>'
+        + '<div class="sticky-result" id="stickyRes-' + calcId + '" style="display:none"></div>'
         + '<div id="calcDisclaimer-' + calcId + '"></div>'
         + '<div id="aiInterpret-' + calcId + '"></div>'
         + '<div id="chartArea-' + calcId + '"></div>'
@@ -631,7 +665,8 @@ function _openCalcRender(catKey, calcId) {
         + '</div>';
 
     // Auto-restore input memory and calculate
-    if (loadInputMemory(calcId)) { setTimeout(function () { calculate(calcId); }, 50); }
+    loadInputMemory(calcId);
+    window._skipHistoryOnce = true; setTimeout(function () { calculate(calcId); }, 50); // show result immediately
     // URL routing — skip pushState if we loaded from a pre-rendered HTML page (prevents soft redirect)
     if (!window._noUrlPush) { try { window.history.pushState({ type: 'calc', id: calcId }, calc.name + ' | Calc Labz', '/' + calcId.toLowerCase().replace(/_/g, '-') + '-calculator'); } catch (e) { } }
     // Focus management: move focus to calculator heading for accessibility
@@ -688,11 +723,13 @@ function getValues(calcId) {
                         if (errEl) errEl.textContent = 'Minimum: ' + inp.min;
                         if (grpEl) grpEl.classList.add('inp-invalid');
                         if (el) el.classList.add('inp-err');
+                        hasError = true;
                     }
                     if (inp.max !== undefined && num > inp.max) {
                         if (errEl) errEl.textContent = 'Maximum: ' + inp.max;
                         if (grpEl) grpEl.classList.add('inp-invalid');
                         if (el) el.classList.add('inp-err');
+                        hasError = true;
                     }
                     vals[inp.id] = num;
                 }
@@ -721,7 +758,8 @@ function calculate(calcId) {
         }
         return;
     }
-    var results; try { results = calc.calc(vals); } catch (e) { return; }
+    var results; try { results = calc.calc(vals); } catch (e) { results = null; }
+    if (results && results.main && /NaN|Infinity|undefined/.test(String(results.main.value))) results = { main: { label: 'Check inputs', value: 'Please enter valid values in range' }, secondary: [] };
     if (!results) return;
     var section = document.getElementById('res-' + calcId);
     if (!section) return;
@@ -735,6 +773,9 @@ function calculate(calcId) {
     });
     html += '</div>';
     section.innerHTML = html;
+    var ra = document.getElementById('resActions-' + calcId); if (ra) ra.style.display = 'flex';
+    var st = document.getElementById('stickyRes-' + calcId);
+    if (st && results.main) { st.innerHTML = '<span>' + escHtml(results.main.label) + '</span><strong>' + escHtml(String(results.main.value)) + '</strong>'; st.style.display = 'flex'; }
     animateCounters(section);
     colourCodeResult(section, results, calcId);
     renderChart(calcId, results, vals);
@@ -742,9 +783,9 @@ function calculate(calcId) {
     interpretResult(calcId, results);
     // Phase 6: Category-specific disclaimers
     renderDisclaimer(calcId, calc);
-    saveHistory(calcId, calc.name, results.main ? String(results.main.value) : '', vals);
+    if (window._skipHistoryOnce) { window._skipHistoryOnce = false; } else saveHistory(calcId, calc.name, results.main ? String(results.main.value) : '', vals);
     saveInputMemory(calcId);
-    if (navigator.vibrate) navigator.vibrate(40);
+    if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) { try { navigator.vibrate(40); } catch(e){} }
 }
 
 // ── CATEGORY DISCLAIMERS (Phase 6) ──────────────────
@@ -872,7 +913,7 @@ function colourCodeResult(section, results, calcId) {
     if (['taxregime', 'prepayment', 'savingsgoal', 'cagr', 'stepupsip'].includes(calcId)) card.classList.add('great');
     else if (['creditcard'].includes(calcId)) card.classList.add('warn');
     else if (val.includes('❌') || val.includes('Fail')) card.classList.add('danger');
-    if (calcId === 'bmi') { var bmiNum = parseFloat(val); if (bmiNum < 18.5 || bmiNum >= 30) card.classList.add('danger'); else if (bmiNum < 25) card.classList.add('great'); else card.classList.add('warn'); }
+    if (calcId === 'bmi') { var bmiNum = parseFloat(val); if (bmiNum < 18.5 || bmiNum >= 27.5) card.classList.add('danger'); else if (bmiNum < 23) card.classList.add('great'); else card.classList.add('warn'); }
 }
 
 // ── FEEDBACK ───────────────────────────────────────
@@ -891,6 +932,11 @@ function doShare(type, calcName) {
     if (type === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(calcName + ' — Calc Labz: ' + url), '_blank', 'noopener,noreferrer');
     else if (type === 'tw') window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(calcName + ' — Calc Labz') + '&url=' + encodeURIComponent(url), '_blank', 'noopener,noreferrer');
     else if (type === 'copy') { navigator.clipboard.writeText(url).then(function () { showToast('Link copied!'); }).catch(function () { showToast('Copy failed', 'warning'); }); }
+}
+function copyResult(calcId) {
+    var res = document.getElementById('res-' + calcId); if (!res) return;
+    var text = (DB[calcId] ? DB[calcId].name + ' — Calc Labz\n' : '') + res.innerText.trim() + '\n' + window.location.href;
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ showToast('Result copied!'); }).catch(function(){ showToast('Copy failed','warning'); });
 }
 function doNativeShare(calcName) {
     if (!navigator.share) return;
@@ -1056,7 +1102,8 @@ function switchChartType(calcId, type) {
     // Re-trigger calculation to re-render with new chart type
     var calc = DB[calcId]; if (!calc) return;
     var vals = getValues(calcId);
-    var results; try { results = calc.calc(vals); } catch (e) { return; }
+    var results; try { results = calc.calc(vals); } catch (e) { results = null; }
+    if (results && results.main && /NaN|Infinity|undefined/.test(String(results.main.value))) results = { main: { label: 'Check inputs', value: 'Please enter valid values in range' }, secondary: [] };
     if (!results || !results.chart) return;
     results.chart.type = type;
     renderChart(calcId, results, vals);
@@ -1114,7 +1161,8 @@ function interpretResult(calcId, results) {
     else if (calcId === 'bmi') {
         var bv = parseFloat(val);
         if (bv < 18.5) msg = 'Your BMI is low. Consider consulting a nutritionist.';
-        else if (bv < 25) msg = 'Great! Your BMI is in the healthy range.';
+        else if (bv < 23) msg = 'Great! Your BMI is in the healthy Asian range (18.5-22.9).';
+        else if (bv < 27.5) msg = 'Your BMI is in the Asian overweight range (23-27.4). Small lifestyle changes help.';
         else msg = 'Your BMI suggests you may benefit from diet and exercise changes.';
     }
     else if (calcId === 'gst') msg = 'The total cost including GST is ' + val + '.';
@@ -1126,7 +1174,7 @@ function interpretResult(calcId, results) {
 // RICH_FAQS + BLOG_CAT_COLORS + BLOG_CAT_ICONS moved to faq-data.js
 
 function buildCalcFAQ(calcId, calc) {
-    var faqs = RICH_FAQS[calcId] || [];
+    var faqs = (typeof RICH_FAQS !== 'undefined' && RICH_FAQS[calcId]) || [];
     // Fallback to generic FAQs if no rich FAQs defined
     if (!faqs.length) {
         faqs = [
@@ -1232,6 +1280,7 @@ function showDashboard() {
 
 function showBlogSection(filterCat) {
     if (typeof filterCat !== 'string') filterCat = undefined;
+    if (filterCat && typeof BLOG_POSTS === 'undefined') { ensureBlogLoaded(function(){ showBlogSection(filterCat); }); return; }
     if (!filterCat) {
         setQBtn('qBlog');
         closeSidebar();
@@ -1282,6 +1331,7 @@ function showBlogSection(filterCat) {
         + '<div class="blog-grid">' + cards + '</div></div>';
 }
 function showBlogPost(postId) {
+    if (typeof BLOG_CONTENT === 'undefined') { ensureBlogLoaded(function(){ showBlogPost(postId); }); return; }
     var bc = BLOG_CONTENT[postId]; if (!bc) return;
     var bp = BLOG_POSTS.find(function (p) { return p.id === postId; });
     closeSidebar(); updateSidebarActive('qBlog');
@@ -1605,7 +1655,7 @@ function isSafeCalcId(id) {
     return typeof id === 'string' && /^[a-zA-Z0-9_-]{1,50}$/.test(id) && Object.prototype.hasOwnProperty.call(DB, id);
 }
 function isSafeBlogId(id) {
-    return typeof id === 'string' && /^[a-z0-9_-]{1,80}$/.test(id) && Object.prototype.hasOwnProperty.call(BLOG_CONTENT, id);
+    return typeof id === 'string' && /^[a-z0-9_-]{1,80}$/.test(id) && typeof BLOG_CONTENT !== 'undefined' && Object.prototype.hasOwnProperty.call(BLOG_CONTENT, id);
 }
 
 function handleRoute() {
@@ -1631,6 +1681,7 @@ function handleRoute() {
     }
     // Legacy blog ID support: ?blog=emi-guide
     var blogId = params.get('blog');
+    if (blogId && typeof BLOG_CONTENT === 'undefined') { ensureBlogLoaded(function(){ if (isSafeBlogId(blogId)) showBlogPost(blogId); }); return; }
     if (blogId && isSafeBlogId(blogId)) {
         showBlogPost(blogId);
         return;
@@ -1668,7 +1719,7 @@ function handleRoute() {
 
 // Push SEO-friendly blog URL
 function pushBlogUrl(postId) {
-    var bp = BLOG_POSTS.find(function (p) { return p.id === postId; });
+    var bp = (typeof BLOG_POSTS !== 'undefined') ? BLOG_POSTS.find(function (p) { return p.id === postId; }) : null;
     if (bp && bp.slug && window.history && window.history.pushState) {
         var isLocalStaticPreview = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
         var url = '/blog/' + bp.slug + (isLocalStaticPreview ? '.html' : '');
@@ -1831,6 +1882,7 @@ function initDOMHandlers() {
                 break;
             }
             case 'savePDF': savePDF(target.getAttribute('data-calcid')); break;
+            case 'copyResult': copyResult(target.getAttribute('data-calcid')); break;
             case 'openCmpMode': openCmpMode(target.getAttribute('data-cat'), target.getAttribute('data-calcid')); break;
             case 'savePreset': savePreset(target.getAttribute('data-calcid')); break;
             case 'loadPreset': loadPreset(target.getAttribute('data-calcid'), parseInt(target.getAttribute('data-index'), 10)); break;

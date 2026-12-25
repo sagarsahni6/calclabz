@@ -8,7 +8,7 @@
 
   if(DB['percentage'] && DB['percentage'].calc===null) DB['percentage'].calc=function(v){
             const res = v.val * v.pct / 100;
-            const pctOf = (v.pct / v.val) * 100;
+            const pctOf = v.val ? (v.pct / v.val) * 100 : 0;
             return {
                 main:{label:"Result (X% of Y)",value:res.toFixed(2)},
                 secondary:[
@@ -39,7 +39,7 @@
                 secondary:[
                     {label:"Square Root (√)",value:Math.sqrt(v.n).toFixed(6)},
                     {label:"Cube Root (∛)",value:Math.cbrt(v.n).toFixed(6)},
-                    {label:"n² (squared)",value:(v.n*v.n).toLocaleString()}
+                    {label:"n² (squared)",value:(v.n*v.n).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -60,10 +60,10 @@
             const n=Math.min(20,Math.floor(v.n)), r=Math.min(n,Math.floor(v.r));
             const nf=fact(n), rf=fact(r), nmrf=fact(n-r);
             return {
-                main:{label:`${n}! Factorial`,value:nf.toLocaleString()},
+                main:{label:`${n}! Factorial`,value:nf.toLocaleString('en-IN')},
                 secondary:[
-                    {label:`P(${n},${r}) Permutations`,value:(nf/nmrf).toLocaleString()},
-                    {label:`C(${n},${r}) Combinations`,value:(nf/(rf*nmrf)).toLocaleString()}
+                    {label:`P(${n},${r}) Permutations`,value:(nf/nmrf).toLocaleString('en-IN')},
+                    {label:`C(${n},${r}) Combinations`,value:(nf/(rf*nmrf)).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -181,11 +181,11 @@
             const nPr=calcNPr(n,r);
             const prob=v.favorable/nCr;
             return {
-                main:{label:`C(${n},${r}) Combinations`,value:nCr.toLocaleString()},
+                main:{label:`C(${n},${r}) Combinations`,value:nCr.toLocaleString('en-IN')},
                 secondary:[
-                    {label:`P(${n},${r}) Permutations`,value:nPr.toLocaleString()},
+                    {label:`P(${n},${r}) Permutations`,value:nPr.toLocaleString('en-IN')},
                     {label:"Probability",value:(prob*100).toFixed(4)+"%"},
-                    {label:"Odds",value:`1 in ${Math.round(1/prob).toLocaleString()}`}
+                    {label:"Odds",value:`1 in ${Math.round(1/prob).toLocaleString('en-IN')}`}
                 ]
             };
         };
@@ -197,11 +197,11 @@
             let g=gcd(a,b), l=lcm(a,b);
             if(c>0){g=gcd(g,c);l=lcm(l,c);}
             return {
-                main:{label:"LCM",value:l.toLocaleString()},
+                main:{label:"LCM",value:l.toLocaleString('en-IN')},
                 secondary:[
-                    {label:"GCD / HCF",value:g.toLocaleString()},
-                    {label:"LCM × GCD",value:(l*g).toLocaleString()},
-                    {label:"Verification (a×b)",value:(a*b).toLocaleString()}
+                    {label:"GCD / HCF",value:g.toLocaleString('en-IN')},
+                    {label:"LCM × GCD",value:(l*g).toLocaleString('en-IN')},
+                    {label:"Verification (a×b)",value:(a*b).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -215,7 +215,7 @@
             return {
                 main:{label:"Roman Numeral",value:roman},
                 secondary:[
-                    {label:"Arabic",value:n.toLocaleString()},
+                    {label:"Arabic",value:n.toLocaleString('en-IN')},
                     {label:"Binary",value:n.toString(2)},
                     {label:"Hex",value:n.toString(16).toUpperCase()}
                 ]

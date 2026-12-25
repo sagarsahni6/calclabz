@@ -265,7 +265,8 @@ gst: {
         icon:"fa-file-invoice", cat:"finance", badge:"Popular",
         inputs:[
             {id:"net",label:"Net Amount (Pre-GST)",default:1000,prefix:"₹"},
-            {id:"rate",label:"GST Rate",type:"select",options:["3%","5%","12%","18%","28%"]}
+            {id:"rate",label:"GST Rate",type:"select",options:["3%","5%","12%","18%","28%"]},
+            {id:"supply",label:"Supply Type",type:"select",options:["Intra-state (CGST+SGST)","Inter-state (IGST)"]}
         ],
         calc: null,  // lazy-loaded
         tips:["CGST + SGST = for intra-state transactions","IGST = for inter-state transactions"]
@@ -276,7 +277,8 @@ pregst: {
         icon:"fa-file-invoice-dollar", cat:"finance",
         inputs:[
             {id:"gross",label:"GST-Inclusive Amount (MRP)",default:1180,prefix:"₹"},
-            {id:"rate",label:"GST Rate",type:"select",options:["3%","5%","12%","18%","28%"]}
+            {id:"rate",label:"GST Rate",type:"select",options:["3%","5%","12%","18%","28%"]},
+            {id:"supply",label:"Supply Type",type:"select",options:["Intra-state (CGST+SGST)","Inter-state (IGST)"]}
         ],
         calc: null,  // lazy-loaded
         tips:[
@@ -886,7 +888,7 @@ bmi: {
             {id:"height",label:"Height",default:170,suffix:"cm"}
         ],
         calc: null,  // lazy-loaded
-        tips:["BMI 18.5–24.9 is considered healthy","BMI doesn't account for muscle mass"]
+        tips:["Asian cutoffs: healthy 18.5–22.9, overweight from 23, obese from 27.5 (WHO: 25/30)","BMI doesn't account for muscle mass"]
     },
 
 bmr: {

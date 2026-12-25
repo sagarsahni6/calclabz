@@ -256,7 +256,7 @@
     return {
       main:{label:"Flow Velocity",value:velocity.toFixed(3)+" m/s"},
       secondary:[
-        {label:"Reynolds Number",value:Math.round(Re).toLocaleString()},
+        {label:"Reynolds Number",value:Math.round(Re).toLocaleString('en-IN')},
         {label:"Flow Type",value:flowType},
         {label:"Friction Factor (f)",value:f.toFixed(6)},
         {label:"Pressure Drop",value:(pressureDrop/1000).toFixed(2)+" kPa"},
@@ -340,11 +340,11 @@
     return {
       main:{label:"AC Capacity Needed",value:tons.toFixed(2)+" Ton"},
       secondary:[
-        {label:"BTU/hr Required",value:totalBTU.toLocaleString()+" BTU"},
+        {label:"BTU/hr Required",value:totalBTU.toLocaleString('en-IN')+" BTU"},
         {label:"Recommended AC",value:starRating},
         {label:"Room Area",value:areaSqFt+" sq ft"},
         {label:"Floor Adjustment",value:(floorAdj>0?"+":"")+(floorAdj/baseBTU*100).toFixed(0)+"%"},
-        {label:"Est. Monthly Cost (8hr/day)",value:"₹"+Math.round(tons*0.746*8*30*8).toLocaleString()+" (at ₹8/unit)"},
+        {label:"Est. Monthly Cost (8hr/day)",value:"₹"+Math.round(tons*0.746*8*30*8).toLocaleString('en-IN')+" (at ₹8/unit)"},
         {label:"Inverter AC Saving",value:"~30-40% vs non-inverter"}
       ]
     };
@@ -364,7 +364,7 @@
     return {
       main:{label:"Flow Velocity",value:velocity.toFixed(3)+" m/s"},
       secondary:[
-        {label:"Reynolds Number",value:Math.round(Re).toLocaleString()},
+        {label:"Reynolds Number",value:Math.round(Re).toLocaleString('en-IN')},
         {label:"Flow Regime",value:flowType},
         {label:"Friction Factor",value:f.toFixed(6)},
         {label:"Pressure Drop",value:(dP/1000).toFixed(2)+" kPa ("+(dP/100000).toFixed(4)+" bar)"},

@@ -13,6 +13,9 @@
     var CONSENT_KEY = 'calclabz_consent';
     var GA_ID = 'G-KBNL7BG63K';
     var ADSENSE_ID = 'ca-pub-3010631666598300';
+    // SAGAR: paste your AdSense ad-unit slot ID here (AdSense > Ads > By ad unit), e.g. '1234567890'.
+    // Empty = no manual ad units are injected (no empty ad spaces); Auto Ads, if enabled in AdSense, still works via the library.
+    var ADSENSE_SLOT = (typeof window !== 'undefined' && window.CALCLABZ_ADSENSE_SLOT) || '';
     var _gaLoaded = false;
     var _adsLoaded = false;
 
@@ -26,6 +29,14 @@
         try { localStorage.setItem(CONSENT_KEY, value); } catch (e) { /* quota exceeded */ }
     }
 
+    // Consent Mode v2: default denied, update on choice. No GA/AdSense script loads before accept.
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', { ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied', analytics_storage:'denied', wait_for_update: 500 });
+    function updateConsentMode(granted) {
+        var v = granted ? 'granted' : 'denied';
+        window.gtag('consent', 'update', { ad_storage:v, ad_user_data:v, ad_personalization:v, analytics_storage:v });
+    }
     /** Inject Google Analytics scripts */
     function loadGA() {
         if (_gaLoaded) return;
@@ -34,8 +45,6 @@
         s.async = true;
         s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
         document.head.appendChild(s);
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function () { window.dataLayer.push(arguments); };
         window.gtag('js', new Date());
         window.gtag('config', GA_ID);
     }
@@ -55,6 +64,7 @@
 
     /** Dynamically inject AdSense ad units into calculator and content pages */
     function injectAdSlots() {
+        if (!ADSENSE_SLOT) return; // graceful fallback: never inject empty-slot units
         if (typeof adsbygoogle === 'undefined') return;
         var main = document.getElementById('mainContent');
         if (!main) return;
@@ -68,7 +78,7 @@
             ins.className = 'adsbygoogle';
             ins.style.display = 'block';
             ins.setAttribute('data-ad-client', ADSENSE_ID);
-            ins.setAttribute('data-ad-slot', ''); // Slot ID assigned by AdSense dashboard
+            ins.setAttribute('data-ad-slot', ADSENSE_SLOT);
             ins.setAttribute('data-ad-format', format || 'auto');
             ins.setAttribute('data-full-width-responsive', 'true');
             wrap.appendChild(ins);
@@ -110,6 +120,7 @@
         banner.id = 'consent-banner';
         banner.setAttribute('role', 'dialog');
         banner.setAttribute('aria-label', 'Cookie consent');
+        banner.setAttribute('aria-modal', 'false');
         banner.innerHTML =
             '<div class="consent-inner">'
             + '<p class="consent-text"><i class="fas fa-cookie-bite" aria-hidden="true"></i> '
@@ -122,6 +133,7 @@
             + '</div>'
             + '</div>';
         document.body.appendChild(banner);
+        var firstBtn = banner.querySelector('.consent-accept'); if (firstBtn) firstBtn.focus({ preventScroll: true });
 
         // Animate in
         requestAnimationFrame(function () {
@@ -137,10 +149,12 @@
             var action = btn.getAttribute('data-consent');
             if (action === 'accept') {
                 setConsent('accepted');
+                updateConsentMode(true);
                 loadGA();
                 loadAdSense();
             } else {
                 setConsent('rejected');
+                updateConsentMode(false);
             }
             banner.classList.remove('consent-show');
             setTimeout(function () { banner.remove(); }, 400);
@@ -172,6 +186,7 @@
     function init() {
         var consent = getConsent();
         if (consent === 'accepted') {
+            updateConsentMode(true);
             // User previously accepted — load scripts immediately
             loadGA();
             loadAdSense();

@@ -53,12 +53,12 @@
             const totalPaid=emi*v.repayTenure;
             const totalInterest=totalPaid-v.loanAmt;
             return {
-                main:{label:"Monthly EMI After Course",value:"₹"+Math.round(emi).toLocaleString()},
+                main:{label:"Monthly EMI After Course",value:"₹"+Math.round(emi).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Interest During Moratorium",value:"₹"+Math.round(accruedInterest).toLocaleString()},
-                    {label:"Principal at Repayment Start",value:"₹"+Math.round(principalAtRepay).toLocaleString()},
-                    {label:"Total Interest Paid",value:"₹"+Math.round(totalInterest).toLocaleString()},
-                    {label:"Total Amount Paid",value:"₹"+Math.round(totalPaid).toLocaleString()},
+                    {label:"Interest During Moratorium",value:"₹"+Math.round(accruedInterest).toLocaleString('en-IN')},
+                    {label:"Principal at Repayment Start",value:"₹"+Math.round(principalAtRepay).toLocaleString('en-IN')},
+                    {label:"Total Interest Paid",value:"₹"+Math.round(totalInterest).toLocaleString('en-IN')},
+                    {label:"Total Amount Paid",value:"₹"+Math.round(totalPaid).toLocaleString('en-IN')},
                     {label:"Total Duration",value:(v.moratorium+v.repayTenure)+" months"}
                 ]
             };
@@ -91,13 +91,13 @@
             const totalWithout=emiWithout*n, totalWith=emiWith*n;
             const interestSaved=totalWithout-totalWith-(v.scholarAmt); // net saving beyond face value
             return {
-                main:{label:"Monthly EMI Saved",value:"₹"+Math.round(emiWithout-emiWith).toLocaleString()},
+                main:{label:"Monthly EMI Saved",value:"₹"+Math.round(emiWithout-emiWith).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"EMI Without Scholarship",value:"₹"+Math.round(emiWithout).toLocaleString()},
-                    {label:"EMI With Scholarship",value:"₹"+Math.round(emiWith).toLocaleString()},
-                    {label:"Total Interest Saved",value:"₹"+Math.round(totalWithout-totalWith).toLocaleString()},
-                    {label:"Scholarship Value (face)",value:"₹"+v.scholarAmt.toLocaleString()},
-                    {label:"True Scholarship Value",value:"₹"+Math.round(totalWithout-totalWith).toLocaleString()+" (incl. interest)"}
+                    {label:"EMI Without Scholarship",value:"₹"+Math.round(emiWithout).toLocaleString('en-IN')},
+                    {label:"EMI With Scholarship",value:"₹"+Math.round(emiWith).toLocaleString('en-IN')},
+                    {label:"Total Interest Saved",value:"₹"+Math.round(totalWithout-totalWith).toLocaleString('en-IN')},
+                    {label:"Scholarship Value (face)",value:"₹"+v.scholarAmt.toLocaleString('en-IN')},
+                    {label:"True Scholarship Value",value:"₹"+Math.round(totalWithout-totalWith).toLocaleString('en-IN')+" (incl. interest)"}
                 ]
             };
         };
@@ -163,7 +163,7 @@
       main:{label:"Reading Time Left",value:(hrs>0?hrs+"h ":"")+mins+" min"},
       secondary:[
         {label:"Pages Remaining",value:pages+" pages"},
-        {label:"Words Remaining",value:wordsLeft.toLocaleString()+" words"},
+        {label:"Words Remaining",value:wordsLeft.toLocaleString('en-IN')+" words"},
         {label:"At "+dailyPages+" pages/day",value:daysToFinish+" days to finish"},
         {label:"Finish Date",value:new Date(Date.now()+daysToFinish*86400000).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})},
         {label:"Reading Speed",value:speed+" wpm"},
@@ -261,10 +261,10 @@
     return {
       main:{label:"Percentile",value:percentile.toFixed(2)},
       secondary:[
-        {label:"Your Rank (est.)",value:rank.toLocaleString()+" / "+v.totalCandidates.toLocaleString()},
+        {label:"Your Rank (est.)",value:rank.toLocaleString('en-IN')+" / "+v.totalCandidates.toLocaleString('en-IN')},
         {label:"Top %",value:topPct.toFixed(2)+"%"},
         {label:"Score %",value:scorePct.toFixed(1)+"%"},
-        {label:"Candidates Below You",value:(v.totalCandidates-rank).toLocaleString()},
+        {label:"Candidates Below You",value:(v.totalCandidates-rank).toLocaleString('en-IN')},
         {label:"Better Than",value:percentile.toFixed(1)+"% of candidates"},
         {label:"Note",value:"Percentile ≠ Percentage. 99 percentile = top 1%."}
       ]

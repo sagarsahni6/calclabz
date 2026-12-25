@@ -38,12 +38,12 @@
             const mortarVol=Math.max(0, wallVol - netBricks*brickVol);
             const area=v.length*v.height;
             return {
-                main:{label:"Bricks Required (incl. 5% extra)",value:bricks.toLocaleString()},
+                main:{label:"Bricks Required (incl. 5% extra)",value:bricks.toLocaleString('en-IN')},
                 secondary:[
                     {label:"Wall Area",value:area.toFixed(2)+" m²"},
                     {label:"Wall Volume",value:wallVol.toFixed(3)+" m³"},
                     {label:"Mortar Volume (est.)",value:mortarVol.toFixed(4)+" m³"},
-                    {label:"Net Bricks (without wastage)",value:netBricks.toLocaleString()}
+                    {label:"Net Bricks (without wastage)",value:netBricks.toLocaleString('en-IN')}
                 ]
             };
         };
@@ -73,7 +73,7 @@
             const boxes=Math.ceil(tilesNeeded/v.boxQty);
             const wasteTiles=Math.ceil(tilesNeeded-roomArea/tileArea);
             return {
-                main:{label:"Tiles Required",value:tilesNeeded.toLocaleString()},
+                main:{label:"Tiles Required",value:tilesNeeded.toLocaleString('en-IN')},
                 secondary:[
                     {label:"Room Area",value:roomArea.toFixed(2)+" m²"},
                     {label:"Boxes Needed",value:boxes},
@@ -91,7 +91,7 @@
                 secondary:[
                     {label:"Weight per Meter",value:weightPerM.toFixed(3)+" kg/m"},
                     {label:"Per Bar Weight",value:(weightPerM*v.length).toFixed(3)+" kg"},
-                    {label:"Total Length",value:(v.length*v.count).toLocaleString()+" m"},
+                    {label:"Total Length",value:(v.length*v.count).toLocaleString('en-IN')+" m"},
                     {label:"Formula",value:"D²/162 kg/m"}
                 ]
             };
@@ -150,11 +150,11 @@
             const cu_m=total/1000;
             const l=Math.cbrt(cu_m).toFixed(2);
             return {
-                main:{label:"Tank Capacity Needed",value:total.toLocaleString()+" L"},
+                main:{label:"Tank Capacity Needed",value:total.toLocaleString('en-IN')+" L"},
                 secondary:[
                     {label:"In Cubic Meters",value:cu_m.toFixed(3)+" m³"},
                     {label:"Cube Side (if cubic)",value:l+" m"},
-                    {label:"Daily Requirement",value:(v.people*v.perHead).toLocaleString()+" L/day"},
+                    {label:"Daily Requirement",value:(v.people*v.perHead).toLocaleString('en-IN')+" L/day"},
                     {label:"Standard Tank Size",value:total<=500?"500L":total<=1000?"1000L":total<=2000?"2000L":"Custom"}
                 ]
             };
@@ -197,11 +197,11 @@
             const reg = Math.min(v.propVal*0.01, 30000); // usually 1% capped at 30K
             const total = stamp + reg;
             return {
-                main:{label:"Total Registration Cost",value:"₹"+Math.round(total).toLocaleString()},
+                main:{label:"Total Registration Cost",value:"₹"+Math.round(total).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Stamp Duty ("+r+"%)",value:"₹"+Math.round(stamp).toLocaleString()},
-                    {label:"Registration Fee (1%)",value:"₹"+Math.round(reg).toLocaleString()},
-                    {label:"Property Value",value:"₹"+v.propVal.toLocaleString()},
+                    {label:"Stamp Duty ("+r+"%)",value:"₹"+Math.round(stamp).toLocaleString('en-IN')},
+                    {label:"Registration Fee (1%)",value:"₹"+Math.round(reg).toLocaleString('en-IN')},
+                    {label:"Property Value",value:"₹"+v.propVal.toLocaleString('en-IN')},
                     {label:"State",value:v.state},
                     {label:"Total as % of Property",value:((total/v.propVal)*100).toFixed(2)+"%"}
                 ]
@@ -216,13 +216,13 @@
             const misc=base*0.10; // approx 10% misc
             const total=base+misc;
             return {
-                main:{label:"Estimated Construction Cost",value:"₹"+Math.round(total).toLocaleString()},
+                main:{label:"Estimated Construction Cost",value:"₹"+Math.round(total).toLocaleString('en-IN')},
                 secondary:[
-                    {label:"Cost per Sq Ft",value:"₹"+Math.round(costPerSqft).toLocaleString()},
-                    {label:"Base Construction",value:"₹"+Math.round(base).toLocaleString()},
-                    {label:"Miscellaneous (10%)",value:"₹"+Math.round(misc).toLocaleString()},
-                    {label:"Total Area",value:(v.area_c*v.floors).toLocaleString()+" sq ft"},
-                    {label:"Per Floor Cost",value:"₹"+Math.round(base/v.floors).toLocaleString()}
+                    {label:"Cost per Sq Ft",value:"₹"+Math.round(costPerSqft).toLocaleString('en-IN')},
+                    {label:"Base Construction",value:"₹"+Math.round(base).toLocaleString('en-IN')},
+                    {label:"Miscellaneous (10%)",value:"₹"+Math.round(misc).toLocaleString('en-IN')},
+                    {label:"Total Area",value:(v.area_c*v.floors).toLocaleString('en-IN')+" sq ft"},
+                    {label:"Per Floor Cost",value:"₹"+Math.round(base/v.floors).toLocaleString('en-IN')}
                 ]
             };
         };
@@ -250,19 +250,19 @@
             var batteryEstCost=Math.round(batteryKwh*8000);
             var roi25=((annualSaving*25-netCost)/netCost*100);
             return {
-                main:{label:"Annual Savings",value:"₹"+Math.round(annualSaving).toLocaleString()},
+                main:{label:"Annual Savings",value:"₹"+Math.round(annualSaving).toLocaleString('en-IN')},
                 secondary:[
                     {label:"Monthly Generation",value:Math.round(monthlyGen)+" units"},
-                    {label:"Monthly Bill Savings",value:"₹"+Math.round(monthlySaving).toLocaleString()},
-                    {label:"Govt Subsidy (Surya Ghar)",value:"₹"+subsidy.toLocaleString()},
-                    {label:"Net Cost After Subsidy",value:"₹"+Math.round(netCost).toLocaleString()},
+                    {label:"Monthly Bill Savings",value:"₹"+Math.round(monthlySaving).toLocaleString('en-IN')},
+                    {label:"Govt Subsidy (Surya Ghar)",value:"₹"+subsidy.toLocaleString('en-IN')},
+                    {label:"Net Cost After Subsidy",value:"₹"+Math.round(netCost).toLocaleString('en-IN')},
                     {label:"Payback (with subsidy)",value:paybackWithSubsidy.toFixed(1)+" years"},
                     {label:"Payback (without subsidy)",value:payback.toFixed(1)+" years"},
                     {label:"25-Year ROI",value:roi25.toFixed(0)+"%"},
-                    {label:"25-Year Net Savings",value:"₹"+Math.round(lifetime25+subsidy).toLocaleString()},
+                    {label:"25-Year Net Savings",value:"₹"+Math.round(lifetime25+subsidy).toLocaleString('en-IN')},
                     {label:"CO₂ Saved per Year",value:co2Saved.toFixed(2)+" tonnes"},
                     {label:"Recommended System Size",value:recommendedKw+" kW (for your bill)"},
-                    {label:"Battery Backup (3hr)",value:batteryKwh+" kWh — est. ₹"+batteryEstCost.toLocaleString()},
+                    {label:"Battery Backup (3hr)",value:batteryKwh+" kWh — est. ₹"+batteryEstCost.toLocaleString('en-IN')},
                     {label:"Trees Equivalent",value:Math.round(co2Saved*46)+" trees planted/year"}
                 ],
                 chart:{a:Math.round(netCost),b:Math.round(annualSaving*25),lA:"Net Investment",lB:"25-Yr Savings"}
@@ -288,14 +288,14 @@
             }
             const items = Object.entries(base).map(([k,rate])=>{
                 const cost = Math.round(v.area * rate * qm * cm);
-                return {label:k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),value:"₹"+cost.toLocaleString()};
+                return {label:k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),value:"₹"+cost.toLocaleString('en-IN')};
             });
             const totalCost = Object.values(base).reduce((s,r)=>s+r,0)*v.area*qm*cm;
             return {
-                main:{label:"Estimated Total Cost",value:"₹"+Math.round(totalCost).toLocaleString()},
+                main:{label:"Estimated Total Cost",value:"₹"+Math.round(totalCost).toLocaleString('en-IN')},
                 secondary:[
                     ...items,
-                    {label:"Cost per sq ft",value:"₹"+Math.round(totalCost/v.area).toLocaleString()},
+                    {label:"Cost per sq ft",value:"₹"+Math.round(totalCost/v.area).toLocaleString('en-IN')},
                     {label:"Timeline (est.)",value:v.scope==="Full Renovation"?"45-60 days":v.scope==="Painting Only"?"7-10 days":"15-25 days"}
                 ],
                 chart:{labels:Object.keys(base).map(k=>k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())),
@@ -374,12 +374,12 @@
     var pctDemandMet=Math.min(100,(annualCollection/annualDemand)*100);
     var tankSize=Math.ceil(monthlyAvg*1.5/1000)*1000;
     return {
-      main:{label:"Annual Collection",value:Math.round(annualCollection).toLocaleString()+" litres"},
+      main:{label:"Annual Collection",value:Math.round(annualCollection).toLocaleString('en-IN')+" litres"},
       secondary:[
-        {label:"Monthly Average",value:Math.round(monthlyAvg).toLocaleString()+" litres"},
+        {label:"Monthly Average",value:Math.round(monthlyAvg).toLocaleString('en-IN')+" litres"},
         {label:"Daily Average",value:Math.round(dailyAvg)+" litres"},
         {label:"% of Demand Met",value:pctDemandMet.toFixed(1)+"%"},
-        {label:"Suggested Tank Size",value:tankSize.toLocaleString()+" litres"},
+        {label:"Suggested Tank Size",value:tankSize.toLocaleString('en-IN')+" litres"},
         {label:"Roof Catchment",value:roofSqM.toFixed(1)+" m² ("+v.roofArea_rw+" sq ft)"},
         {label:"Runoff Coefficient",value:coeff},
         {label:"Annual Rainfall",value:v.annualRainfall+" mm"}
